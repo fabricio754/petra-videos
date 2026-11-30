@@ -1,0 +1,13 @@
+{"segmentos":[
+ {"clip":"clips/c40.mov","inicio":0.3,"dur":3.3},
+ {"clip":"clips/c14.mov","inicio":9.0,"dur":1.9},
+ {"clip":"clips/c50.mov","inicio":3.0,"dur":3.7},
+ {"clip":"clips/c36.mov","inicio":1.5,"dur":3.45},
+ {"clip":"clips/c60.mp4","inicio":0.3,"dur":2.2}],
+ "voz":"dia8.mp3","palabras":"dia8.json",
+ "gancho":{"texto":"Día 8 · «Una mamá\\N no puede emprender»","t1":3.28},
+ "ocultar":[],"subs_fin":12.4,"big":[],
+ "icons":[{"name":"baby","t0":1.4,"t1":2.5,"side":"right"},{"name":"heart","t0":10.9,"t1":12.1,"side":"left"}],
+ "cards":[{"estilo":"app","icon":"laptop-woman","title":"Mamá emprendedora","sub":"desde mi conjunto","t0":6.6,"t1":8.9,"y":0.14}],
+ "end":{"t0":12.4,"title":"Toca el enlace","sub":"de mi perfil"},
+ "musica":"piano.mp3","vol_musica":0.22,"salida":"dia8-mama-no-puede-emprender.mp4","variante":"v5a"}

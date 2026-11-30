@@ -1,0 +1,14 @@
+{"segmentos":[
+ {"clip":"clips/c03.mov","inicio":20.5,"dur":3.25},
+ {"clip":"clips/c41.mov","inicio":4.5,"dur":1.55},
+ {"clip":"clips/c37.mov","inicio":2.0,"dur":3.3},
+ {"clip":"clips/c15.mov","inicio":20.0,"dur":2.6},
+ {"clip":"clips/c42.mov","inicio":2.0,"dur":2.0},
+ {"clip":"clips/c49.mov","inicio":2.1,"dur":2.2}],
+ "voz":"real.mp3","palabras":"real.json",
+ "gancho":{"texto":"¿Esto es real?\\N Yo también lo dudé","t1":3.04},
+ "ocultar":[],"subs_fin":12.75,"big":[],
+ "icons":[{"name":"baby","t0":3.6,"t1":4.75,"side":"right"},{"name":"heart","t0":11.2,"t1":12.45,"side":"left"}],
+ "cards":[{"estilo":"app","icon":"home","title":"Ganar dinero desde casa","sub":"con mi bebé en brazos","t0":5.1,"t1":7.7,"y":0.14}],
+ "end":{"t0":12.75,"title":"Comenta QUIERO","sub":"y te explico"},
+ "musica":"piano.mp3","vol_musica":0.22,"salida":"esto-es-real-bebe-en-brazos.mp4"}
