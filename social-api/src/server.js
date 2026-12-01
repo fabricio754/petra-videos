@@ -11,6 +11,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import { initStore, tokenStatus } from "./store.js";
 import { googleAuthUrl, googleExchange, ytChannel, ytRecentVideos, ytListComments, ytReply, ytCommentOnVideo, ytAnalytics, ytSearchInsights } from "./google.js";
+import { verVideo } from "./video.js";
 import { metaAuthUrl, metaExchange, metaRecentPosts, metaListComments, metaReply, metaCommentOnPost, metaMetrics } from "./meta.js";
 
 const PORT = process.env.PORT || 10000;
@@ -201,6 +202,19 @@ function buildServer() {
     "Métricas de Facebook o Instagram de Soy Petra en los últimos N días: por publicación/reel (vistas, alcance, likes, comentarios, compartidos, guardados, tiempo de reproducción) y de la cuenta/Página (alcance, visitas al perfil, clics al enlace, seguidores).",
     { red: RED_META, dias: z.number().int().min(1).max(30).default(7) },
     wrap(({ red, dias }) => metaMetrics({ red, days: dias })),
+  );
+  // Ver videos ajenos (Cazador, Desarmador)
+  s.tool(
+    "ver_video",
+    "Para el Cazador y el Desarmador: baja un video público de TikTok o Instagram (Reel) y devuelve sus cuadros como imágenes (denso en el gancho 0–3 s y luego a lo largo de todo el video), la transcripción con tiempos (TikTok), el texto de la publicación y sus números. Tú miras los cuadros y describes el gancho visual, las tomas y el texto en pantalla. Nada se guarda.",
+    { url: z.string().url(), max_cuadros: z.number().int().min(6).max(30).default(20) },
+    async (args) => {
+      try {
+        return await verVideo(args);
+      } catch (e) {
+        return fail(e);
+      }
+    },
   );
   return s;
 }
