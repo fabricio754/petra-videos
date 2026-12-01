@@ -86,10 +86,15 @@ async function resolve(url) {
     };
   }
   if (/youtube\.com|youtu\.be/.test(url)) {
-    const it = await apifyRunSync("dami_studio~youtube-video-downloader", {
-      urls: [url], quality: "360", subtitles: true, subLangs: "es,en", maxMegabytes: 80,
-    });
-    if (!it.mediaUrl) throw new Error("YouTube no entregó el video.");
+    // YouTube a veces frena la descarga: hasta 3 intentos (solo se cobra la que funciona).
+    let it = null;
+    for (const quality of ["360", "480", "720"]) {
+      it = await apifyRunSync("dami_studio~youtube-video-downloader", {
+        urls: [url], quality, subtitles: true, subLangs: "es,en", maxMegabytes: 80,
+      }).catch(() => null);
+      if (it?.mediaUrl) break;
+    }
+    if (!it?.mediaUrl) throw new Error(`YouTube no entregó el video tras 3 intentos (${it?.errorCode ?? "sin detalle"}).`);
     const sub = it.subtitles?.find((x) => /\.es\./.test(x.key ?? "")) ?? it.subtitles?.[0];
     return {
       red: "YouTube", video: it.mediaUrl, texto: it.title, cuenta: it.channel, vistas: it.viewCount,
