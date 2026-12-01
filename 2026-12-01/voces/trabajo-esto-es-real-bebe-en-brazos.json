@@ -1,14 +1,93 @@
-{"segmentos":[
- {"clip":"clips/c03.mov","inicio":20.5,"dur":3.25},
- {"clip":"clips/c41.mov","inicio":4.5,"dur":1.55},
- {"clip":"clips/c37.mov","inicio":2.0,"dur":3.3},
- {"clip":"clips/c15.mov","inicio":20.0,"dur":2.6},
- {"clip":"clips/c42.mov","inicio":2.0,"dur":2.0},
- {"clip":"clips/c49.mov","inicio":2.1,"dur":2.2}],
- "voz":"real.mp3","palabras":"real.json",
- "gancho":{"texto":"¿Esto es real?\\N Yo también lo dudé","t1":3.04},
- "ocultar":[],"subs_fin":12.75,"big":[],
- "icons":[{"name":"baby","t0":3.6,"t1":4.75,"side":"right"},{"name":"heart","t0":11.2,"t1":12.45,"side":"left"}],
- "cards":[{"estilo":"app","icon":"home","title":"Ganar dinero desde casa","sub":"con mi bebé en brazos","t0":5.1,"t1":7.7,"y":0.14}],
- "end":{"t0":12.75,"title":"Comenta QUIERO","sub":"y te explico"},
- "musica":"piano.mp3","vol_musica":0.22,"salida":"esto-es-real-bebe-en-brazos.mp4"}
+{
+ "segmentos": [
+  {
+   "clip": "/root/work/clips/c61.mp4",
+   "inicio": 0.0,
+   "dur": 3.6
+  },
+  {
+   "clip": "/root/work/clips/c72.mp4",
+   "inicio": 0.3,
+   "dur": 4.0
+  },
+  {
+   "clip": "/root/work/clips/c66.mp4",
+   "inicio": 0.0,
+   "dur": 5.15
+  },
+  {
+   "clip": "/root/work/clips/c70.mp4",
+   "inicio": 1.5,
+   "dur": 2.15
+  }
+ ],
+ "voz": "/root/petra-videos/2026-12-01/voces/esto-es-real-bebe-en-brazos.mp3",
+ "palabras": "/root/petra-videos/2026-12-01/voces/esto-es-real-bebe-en-brazos.json",
+ "gancho": {
+  "texto": "¿Esto es real?\\N Yo también lo dudé",
+  "t1": 3.04
+ },
+ "ocultar": [],
+ "subs_fin": 12.75,
+ "big": [],
+ "icons": [
+  {
+   "name": "baby",
+   "t0": 3.6,
+   "t1": 4.75,
+   "side": "right"
+  },
+  {
+   "name": "heart",
+   "t0": 11.2,
+   "t1": 12.45,
+   "side": "right"
+  }
+ ],
+ "cards": [
+  {
+   "estilo": "app",
+   "icon": "home",
+   "title": "Ganar dinero desde casa",
+   "sub": "con mi bebé en brazos",
+   "t0": 5.1,
+   "t1": 7.5,
+   "y": 0.14
+  }
+ ],
+ "end": {
+  "t0": 12.75,
+  "title": "Comenta QUIERO",
+  "sub": "y te explico"
+ },
+ "musica": "/root/kitmain/kit/musica/emotiva/emotiva-1-piano-cuerdas.mp3",
+ "vol_musica": 0.22,
+ "salida": "esto-es-real-bebe-en-brazos.mp4",
+ "sfx": [
+  {
+   "f": "tap-2",
+   "t": 0.6,
+   "db": -15
+  },
+  {
+   "f": "pop-1",
+   "t": 5.1,
+   "db": -15
+  },
+  {
+   "f": "whoosh-1",
+   "t": 7.38,
+   "db": -16
+  },
+  {
+   "f": "pop-3",
+   "t": 11.2,
+   "db": -16
+  },
+  {
+   "f": "sello-petra-1",
+   "t": 12.75,
+   "db": -14
+  }
+ ]
+}

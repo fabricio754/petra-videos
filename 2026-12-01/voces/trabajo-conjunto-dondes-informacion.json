@@ -1,16 +1,132 @@
-{"segmentos":[
- {"clip":"clips/c35.mov","inicio":2.4,"dur":2.2},
- {"clip":"clips/c21.mov","inicio":1.3,"dur":3.7},
- {"clip":"clips/c39.mov","inicio":0.0,"dur":2.4},
- {"clip":"clips/c31.mov","inicio":4.0,"dur":4.0},
- {"clip":"clips/c44.mov","inicio":0.0,"dur":1.85},
- {"clip":"clips/c51.mp4","inicio":0.0,"dur":2.06}],
- "voz":"dondes.mp3","palabras":"dondes.json",
- "gancho":{"texto":"¿Vives\\N en conjunto?","t1":1.2},
- "ocultar":[[3.9,5.9]],"subs_fin":14.05,
- "big":[{"text":"$50.000","t0":3.9,"t1":5.9,"y":0.045,"size":290,"label":"por cada visita"}],
- "icons":[{"name":"building","t0":1.3,"t1":2.2,"side":"left"},{"name":"home","t0":8.9,"t1":10.4,"side":"right"},{"name":"baby","t0":11.0,"t1":12.2,"side":"left"}],
- "cards":[{"estilo":"app","icon":"message-circle","title":"«dondes»","sub":"Te respondo","t0":6.0,"t1":8.2,"y":0.14},
-          {"estilo":"app","icon":"message-circle","title":"«hola, información por favor»","sub":"Te la doy yo","t0":12.35,"t1":14.05,"y":0.14}],
- "end":{"t0":14.05,"title":"Comenta QUIERO","sub":"y te explico"},
- "musica":"alegre.mp3","vol_musica":0.22,"salida":"conjunto-dondes-informacion.mp4"}
+{
+ "segmentos": [
+  {
+   "clip": "/root/work/clips/c68.mp4",
+   "inicio": 1.5,
+   "dur": 4.25
+  },
+  {
+   "clip": "/root/work/clips/c67.mp4",
+   "inicio": 0.0,
+   "dur": 2.25
+  },
+  {
+   "clip": "/root/work/clips/c63.mp4",
+   "inicio": 0.0,
+   "dur": 3.4
+  },
+  {
+   "clip": "/root/work/clips/c65.mp4",
+   "inicio": 0.3,
+   "dur": 4.15
+  },
+  {
+   "clip": "/root/work/clips/c71.mp4",
+   "inicio": 0.0,
+   "dur": 2.16
+  }
+ ],
+ "voz": "/root/petra-videos/2026-12-01/voces/conjunto-dondes-informacion.mp3",
+ "palabras": "/root/petra-videos/2026-12-01/voces/conjunto-dondes-informacion.json",
+ "gancho": {
+  "texto": "¿Vives\\N en conjunto?",
+  "t1": 1.2
+ },
+ "ocultar": [
+  [
+   3.9,
+   5.9
+  ]
+ ],
+ "subs_fin": 14.05,
+ "big": [
+  {
+   "text": "$50.000",
+   "t0": 3.9,
+   "t1": 5.9,
+   "y": 0.045,
+   "size": 290,
+   "label": "por cada visita"
+  }
+ ],
+ "icons": [
+  {
+   "name": "building",
+   "t0": 1.3,
+   "t1": 2.2,
+   "side": "left"
+  },
+  {
+   "name": "home",
+   "t0": 8.9,
+   "t1": 10.4,
+   "side": "left"
+  },
+  {
+   "name": "baby",
+   "t0": 11.0,
+   "t1": 12.2,
+   "side": "left"
+  }
+ ],
+ "cards": [
+  {
+   "estilo": "app",
+   "icon": "message-circle",
+   "title": "«dondes»",
+   "sub": "Te respondo",
+   "t0": 6.0,
+   "t1": 8.2,
+   "y": 0.14
+  },
+  {
+   "estilo": "app",
+   "icon": "message-circle",
+   "title": "«hola, información por favor»",
+   "sub": "Te la doy yo",
+   "t0": 12.35,
+   "t1": 14.05,
+   "y": 0.14
+  }
+ ],
+ "end": {
+  "t0": 14.05,
+  "title": "Comenta QUIERO",
+  "sub": "y te explico"
+ },
+ "musica": "/root/kitmain/kit/musica/alegre/alegre-1-pop-tropical.mp3",
+ "vol_musica": 0.22,
+ "salida": "conjunto-dondes-informacion.mp4",
+ "sfx": [
+  {
+   "f": "riser-1",
+   "t": 2.62,
+   "db": -18
+  },
+  {
+   "f": "impacto-1",
+   "t": 3.9,
+   "db": -15
+  },
+  {
+   "f": "pop-3",
+   "t": 6.0,
+   "db": -15
+  },
+  {
+   "f": "whoosh-4",
+   "t": 9.68,
+   "db": -16
+  },
+  {
+   "f": "ding-3",
+   "t": 12.35,
+   "db": -15
+  },
+  {
+   "f": "sello-petra-1",
+   "t": 14.05,
+   "db": -14
+  }
+ ]
+}
