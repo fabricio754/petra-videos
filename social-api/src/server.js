@@ -10,7 +10,7 @@ import { z } from "zod";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import { initStore, tokenStatus } from "./store.js";
-import { googleAuthUrl, googleExchange, ytChannel, ytRecentVideos, ytListComments, ytReply, ytCommentOnVideo, ytAnalytics } from "./google.js";
+import { googleAuthUrl, googleExchange, ytChannel, ytRecentVideos, ytListComments, ytReply, ytCommentOnVideo, ytAnalytics, ytSearchInsights } from "./google.js";
 import { metaAuthUrl, metaExchange, metaRecentPosts, metaListComments, metaReply, metaCommentOnPost, metaMetrics } from "./meta.js";
 
 const PORT = process.env.PORT || 10000;
@@ -162,6 +162,13 @@ function buildServer() {
     "Métricas de YouTube Analytics entre dos fechas (AAAA-MM-DD): por video (vistas, duración media, % visto, me gusta, comentarios, compartidos, suscriptores ganados), países y género/edad.",
     { desde: z.string(), hasta: z.string(), video_ids: z.array(z.string()).optional() },
     wrap(({ desde, hasta, video_ids }) => ytAnalytics({ start_date: desde, end_date: hasta, video_ids })),
+  );
+
+  s.tool(
+    "youtube_buscar",
+    "Para el Buscador de palabras clave: dada una búsqueda, devuelve las sugerencias de autocompletado de YouTube en Colombia (lo que la gente escribe) y los videos que hoy rankean para esa búsqueda, con vistas, comentarios y duración.",
+    { q: z.string().min(2), region: z.string().default("CO"), max: z.number().int().min(1).max(25).default(10) },
+    wrap(({ q, region, max }) => ytSearchInsights({ q, region, max })),
   );
 
   // Facebook / Instagram

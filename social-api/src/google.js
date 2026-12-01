@@ -172,3 +172,36 @@ export async function ytAnalytics({ start_date, end_date, video_ids }) {
   const genero_edad = await q({ dimensions: "ageGroup,gender", metrics: "viewerPercentage" });
   return { por_video, paises, genero_edad };
 }
+
+// ---------- Búsqueda (para el Buscador de palabras clave) ----------
+// Sugerencias de autocompletado de YouTube (lo que la gente escribe) + videos que hoy rankean para esa búsqueda.
+export async function ytSearchInsights({ q, region = "CO", lang = "es", max = 10 }) {
+  const sug = await fetch(
+    `https://suggestqueries.google.com/complete/search?client=firefox&ds=yt&hl=${lang}&gl=${region}&q=${encodeURIComponent(q)}`,
+  )
+    .then((r) => r.json())
+    .then((j) => j[1] ?? [])
+    .catch(() => []);
+  const s = await yt("search", {
+    query: { part: "snippet", q, type: "video", regionCode: region, relevanceLanguage: lang, maxResults: Math.min(max, 25), order: "relevance" },
+  });
+  const ids = (s.items ?? []).map((i) => i.id.videoId).filter(Boolean);
+  let stats = {};
+  if (ids.length) {
+    const v = await yt("videos", { query: { part: "statistics,contentDetails", id: ids.join(",") } });
+    stats = Object.fromEntries((v.items ?? []).map((x) => [x.id, { ...x.statistics, duracion: x.contentDetails?.duration }]));
+  }
+  return {
+    busqueda: q,
+    sugerencias: sug,
+    videos_top: (s.items ?? []).map((i) => ({
+      video_id: i.id.videoId,
+      titulo: i.snippet.title,
+      canal: i.snippet.channelTitle,
+      publicado: i.snippet.publishedAt,
+      vistas: Number(stats[i.id.videoId]?.viewCount ?? 0),
+      comentarios: Number(stats[i.id.videoId]?.commentCount ?? 0),
+      duracion: stats[i.id.videoId]?.duracion ?? null,
+    })),
+  };
+}
