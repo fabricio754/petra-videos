@@ -50,7 +50,10 @@ async function vttToText(url) {
     for (const l of lines) {
       const m = l.match(/^(\d{2}:)?(\d{2}):(\d{2})[.,]\d{3}\s+-->/);
       if (m) { t = `${m[2]}:${m[3]}`; continue; }
-      if (t && l.trim() && !/^WEBVTT|^\d+$/.test(l.trim())) { out.push(`[${t}] ${l.trim()}`); t = null; }
+      if (t && l.trim() && !/^WEBVTT|^\d+$/.test(l.trim())) {
+        if (!out.length || !out[out.length - 1].endsWith(l.trim())) out.push(`[${t}] ${l.trim()}`);
+        t = null;
+      }
     }
     return out.join("\n") || null;
   } catch {
