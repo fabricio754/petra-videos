@@ -1,0 +1,182 @@
+[
+ {
+  "text": "¿Vives",
+  "start": 0,
+  "end": 0.32,
+  "type": "word"
+ },
+ {
+  "text": "en",
+  "start": 0.4,
+  "end": 0.48,
+  "type": "word"
+ },
+ {
+  "text": "conjunto?",
+  "start": 0.6,
+  "end": 1.12,
+  "type": "word"
+ },
+ {
+  "text": "Tus",
+  "start": 1.52,
+  "end": 1.68,
+  "type": "word"
+ },
+ {
+  "text": "vecinos",
+  "start": 1.76,
+  "end": 2.16,
+  "type": "word"
+ },
+ {
+  "text": "arriendan",
+  "start": 2.24,
+  "end": 2.72,
+  "type": "word"
+ },
+ {
+  "text": "y",
+  "start": 2.88,
+  "end": 2.96,
+  "type": "word"
+ },
+ {
+  "text": "venden,",
+  "start": 3,
+  "end": 3.6,
+  "type": "word"
+ },
+ {
+  "text": "y",
+  "start": 3.64,
+  "end": 3.68,
+  "type": "word"
+ },
+ {
+  "text": "te",
+  "start": 3.72,
+  "end": 3.76,
+  "type": "word"
+ },
+ {
+  "text": "pagan",
+  "start": 3.92,
+  "end": 4.16,
+  "type": "word"
+ },
+ {
+  "text": "$50.000",
+  "start": 4.24,
+  "end": 5.12,
+  "type": "word"
+ },
+ {
+  "text": "por",
+  "start": 5.2,
+  "end": 5.36,
+  "type": "word"
+ },
+ {
+  "text": "cada",
+  "start": 5.44,
+  "end": 5.6,
+  "type": "word"
+ },
+ {
+  "text": "visita.",
+  "start": 5.68,
+  "end": 6.44,
+  "type": "word"
+ },
+ {
+  "text": "Trabajo",
+  "start": 6.72,
+  "end": 7.12,
+  "type": "word"
+ },
+ {
+  "text": "desde",
+  "start": 7.2,
+  "end": 7.36,
+  "type": "word"
+ },
+ {
+  "text": "casa",
+  "start": 7.44,
+  "end": 7.76,
+  "type": "word"
+ },
+ {
+  "text": "sin",
+  "start": 7.84,
+  "end": 8,
+  "type": "word"
+ },
+ {
+  "text": "experiencia:",
+  "start": 8.12,
+  "end": 9.12,
+  "type": "word"
+ },
+ {
+  "text": "antes",
+  "start": 9.28,
+  "end": 9.44,
+  "type": "word"
+ },
+ {
+  "text": "de",
+  "start": 9.48,
+  "end": 9.52,
+  "type": "word"
+ },
+ {
+  "text": "mostrar,",
+  "start": 9.6,
+  "end": 10.24,
+  "type": "word"
+ },
+ {
+  "text": "reviso",
+  "start": 10.32,
+  "end": 10.72,
+  "type": "word"
+ },
+ {
+  "text": "todo.",
+  "start": 10.88,
+  "end": 11.52,
+  "type": "word"
+ },
+ {
+  "text": "Comenta",
+  "start": 11.6,
+  "end": 12,
+  "type": "word"
+ },
+ {
+  "text": "QUIERO",
+  "start": 12.16,
+  "end": 12.48,
+  "type": "word"
+ },
+ {
+  "text": "y",
+  "start": 12.64,
+  "end": 12.68,
+  "type": "word"
+ },
+ {
+  "text": "te",
+  "start": 12.72,
+  "end": 12.8,
+  "type": "word"
+ },
+ {
+  "text": "explico.",
+  "start": 12.88,
+  "end": 13.6,
+  "type": "word"
+ }
+]
