@@ -17,9 +17,11 @@ export function metaAuthUrl(redirectUri, state) {
     client_id: process.env.META_APP_ID,
     redirect_uri: redirectUri,
     state,
-    scope: SCOPES.join(","),
     response_type: "code",
   });
+  // Inicio de sesión con Facebook para empresas: usa config_id si existe; si no, scope clásico.
+  if (process.env.META_CONFIG_ID) p.set("config_id", process.env.META_CONFIG_ID);
+  else p.set("scope", SCOPES.join(","));
   return `https://www.facebook.com/${V}/dialog/oauth?${p}`;
 }
 
