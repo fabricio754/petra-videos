@@ -35,6 +35,7 @@ export async function googleExchange(code, redirectUri) {
   const j = await r.json();
   if (!r.ok || !j.refresh_token) throw new Error(`Google no devolvió refresh_token: ${JSON.stringify(j)}`);
   await saveToken("google", { refresh_token: j.refresh_token, saved_at: new Date().toISOString() });
+  cached = { token: null, exp: 0 }; // nueva cuenta: olvidar el token anterior
   return true;
 }
 
