@@ -1,0 +1,128 @@
+{
+ "segmentos": [
+  {
+   "clip": "/root/work/clips/c76.mov",
+   "inicio": 1.6,
+   "dur": 3.0
+  },
+  {
+   "clip": "/root/work/clips/c81.mov",
+   "inicio": 11.5,
+   "dur": 2.3
+  },
+  {
+   "clip": "/root/work/clips/c81.mov",
+   "inicio": 19.8,
+   "dur": 1.5
+  },
+  {
+   "clip": "/root/work/clips/c81.mov",
+   "inicio": 22.3,
+   "dur": 2.2
+  },
+  {
+   "clip": "/root/work/clips/c81.mov",
+   "inicio": 28.2,
+   "dur": 1.5
+  },
+  {
+   "clip": "/root/work/clips/c48.mov",
+   "inicio": 0.6,
+   "dur": 2.5
+  },
+  {
+   "clip": "/root/work/clips/c81.mov",
+   "inicio": 49.0,
+   "dur": 2.0
+  }
+ ],
+ "voz": "/root/work/voces/dia9-con-bebe-nadie-me-contrata.mp3",
+ "palabras": "/root/work/voces/dia9-con-bebe-nadie-me-contrata.json",
+ "gancho": {
+  "texto": "Día 9 · Acompáñame\\Na mostrar un apartamento",
+  "t1": 3.0
+ },
+ "variante": "v5a",
+ "subs_fin": 12.6,
+ "big": [],
+ "icons": [],
+ "cards": [],
+ "end": {
+  "t0": 12.6,
+  "title": "Toca el enlace",
+  "sub": "de mi perfil"
+ },
+ "musica": "/root/work/kit/musica/emotiva/emotiva-2-acustico-cello.mp3",
+ "vol_musica": 0.2,
+ "textos": [
+  {
+   "t0": 3.0,
+   "t1": 12.6,
+   "estilo": "TitF",
+   "texto": "Día 9 · Acompáñame a mostrar\\Nun apartamento"
+  },
+  {
+   "t0": 3.0,
+   "t1": 5.3,
+   "estilo": "Item",
+   "pos": [
+    540,
+    1080
+   ],
+   "texto": "Sala"
+  },
+  {
+   "t0": 5.3,
+   "t1": 6.8,
+   "estilo": "Item",
+   "pos": [
+    540,
+    1080
+   ],
+   "texto": "Ventanas"
+  },
+  {
+   "t0": 6.8,
+   "t1": 9.0,
+   "estilo": "Item",
+   "pos": [
+    540,
+    1080
+   ],
+   "texto": "Cocina"
+  },
+  {
+   "t0": 9.0,
+   "t1": 10.5,
+   "estilo": "Item",
+   "pos": [
+    540,
+    1080
+   ],
+   "texto": "Lista para mostrar"
+  }
+ ],
+ "sfx": [
+  {
+   "f": "whoosh-2",
+   "t": 2.85,
+   "db": -17
+  },
+  {
+   "f": "pop-3",
+   "t": 5.3,
+   "db": -16
+  },
+  {
+   "f": "pop-4",
+   "t": 9.0,
+   "db": -16
+  },
+  {
+   "f": "sello-petra-1",
+   "t": 12.6,
+   "db": -14
+  }
+ ],
+ "salida": "/root/work/out/dia9-con-bebe-nadie-me-contrata.mp4"
+}

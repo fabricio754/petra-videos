@@ -1,0 +1,158 @@
+{
+ "segmentos": [
+  {
+   "clip": "/root/work/clips/c73.mov",
+   "inicio": 1.5,
+   "dur": 3.0
+  },
+  {
+   "clip": "/root/work/clips/c75.mov",
+   "inicio": 1.0,
+   "dur": 2.4
+  },
+  {
+   "clip": "/root/work/clips/c79.mov",
+   "inicio": 0.5,
+   "dur": 2.2
+  },
+  {
+   "clip": "/root/work/clips/c77.mov",
+   "inicio": 0.5,
+   "dur": 2.2
+  },
+  {
+   "clip": "/root/work/clips/c78.mov",
+   "inicio": 5.4,
+   "dur": 2.0
+  },
+  {
+   "clip": "/root/work/clips/c80.mov",
+   "inicio": 5.5,
+   "dur": 1.9
+  },
+  {
+   "clip": "/root/work/clips/c71.mov",
+   "inicio": 0.4,
+   "dur": 2.6
+  }
+ ],
+ "voz": "/root/work/voces/revisar-apartamento-antes-de-mostrar.mp3",
+ "palabras": "/root/work/voces/revisar-apartamento-antes-de-mostrar.json",
+ "subs_fin": 13.7,
+ "big": [],
+ "icons": [],
+ "cards": [],
+ "end": {
+  "t0": 13.7,
+  "title": "Comenta QUIERO",
+  "sub": "y te explico"
+ },
+ "musica": "/root/work/kit/musica/alegre/alegre-2-funk-ligero.mp3",
+ "vol_musica": 0.18,
+ "textos": [
+  {
+   "t0": 0,
+   "t1": 13.7,
+   "estilo": "TitF",
+   "texto": "Así reviso un apartamento\\Nantes de mostrarlo"
+  },
+  {
+   "t0": 0,
+   "t1": 3.0,
+   "estilo": "Linea",
+   "pos": [
+    540,
+    760
+   ],
+   "texto": "{\\c&H0000E6FF&}$50.000{\\c&H00FFFFFF&} por visita"
+  },
+  {
+   "t0": 0.2,
+   "t1": 3.0,
+   "estilo": "Item",
+   "pos": [
+    540,
+    1080
+   ],
+   "texto": "1. Cajones y gabinetes"
+  },
+  {
+   "t0": 3.0,
+   "t1": 5.4,
+   "estilo": "Item",
+   "pos": [
+    540,
+    1080
+   ],
+   "texto": "2. Fogón"
+  },
+  {
+   "t0": 5.4,
+   "t1": 7.6,
+   "estilo": "Item",
+   "pos": [
+    540,
+    1080
+   ],
+   "texto": "3. Calentador"
+  },
+  {
+   "t0": 7.6,
+   "t1": 9.8,
+   "estilo": "Item",
+   "pos": [
+    540,
+    1080
+   ],
+   "texto": "4. Chapas"
+  },
+  {
+   "t0": 9.8,
+   "t1": 11.8,
+   "estilo": "Item",
+   "pos": [
+    540,
+    1080
+   ],
+   "texto": "5. Puertas y ventanas"
+  },
+  {
+   "t0": 11.8,
+   "t1": 13.7,
+   "estilo": "Item",
+   "pos": [
+    540,
+    1080
+   ],
+   "texto": "6. Lo anoto todo ✔"
+  }
+ ],
+ "sfx": [
+  {
+   "f": "impacto-1",
+   "t": 0.05,
+   "db": -16
+  },
+  {
+   "f": "pop-1",
+   "t": 3.0,
+   "db": -16
+  },
+  {
+   "f": "whoosh-3",
+   "t": 7.4,
+   "db": -17
+  },
+  {
+   "f": "pop-2",
+   "t": 11.8,
+   "db": -16
+  },
+  {
+   "f": "sello-petra-1",
+   "t": 13.7,
+   "db": -14
+  }
+ ],
+ "salida": "/root/work/out/revisar-apartamento-antes-de-mostrar.mp4"
+}
