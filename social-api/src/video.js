@@ -88,9 +88,10 @@ async function resolve(url) {
   if (/youtube\.com|youtu\.be/.test(url)) {
     // YouTube a veces frena la descarga: hasta 3 intentos (solo se cobra la que funciona).
     let it = null;
-    for (const quality of ["360", "480", "720"]) {
+    // Pedir subtítulos en dos idiomas a la vez hace fallar la descarga: solo «es»; el último intento va sin subtítulos.
+    for (const [quality, subtitles] of [["360", true], ["480", true], ["360", false]]) {
       it = await apifyRunSync("dami_studio~youtube-video-downloader", {
-        urls: [url], quality, subtitles: true, subLangs: "es,en", maxMegabytes: 80,
+        urls: [url], quality, subtitles, subLangs: "es", maxMegabytes: 80,
       }).catch(() => null);
       if (it?.mediaUrl) break;
     }
