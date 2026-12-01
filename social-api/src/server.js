@@ -11,7 +11,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import { initStore, tokenStatus } from "./store.js";
 import { googleAuthUrl, googleExchange, ytChannel, ytRecentVideos, ytListComments, ytReply, ytCommentOnVideo, ytAnalytics } from "./google.js";
-import { metaAuthUrl, metaExchange, metaRecentPosts, metaListComments, metaReply, metaCommentOnPost } from "./meta.js";
+import { metaAuthUrl, metaExchange, metaRecentPosts, metaListComments, metaReply, metaCommentOnPost, metaMetrics } from "./meta.js";
 
 const PORT = process.env.PORT || 10000;
 const BASE_URL = (process.env.BASE_URL || "").replace(/\/$/, "");
@@ -145,6 +145,12 @@ function buildServer() {
     "Publica un comentario nuevo de la marca en una publicación propia de Facebook o Instagram.",
     { red: RED_META, post_id: z.string(), texto: z.string().min(1).max(1000) },
     wrap(({ red, post_id, texto }) => metaCommentOnPost({ red, post_id, text: texto })),
+  );
+  s.tool(
+    "meta_metricas",
+    "Métricas de Facebook o Instagram de Soy Petra en los últimos N días: por publicación/reel (vistas, alcance, likes, comentarios, compartidos, guardados, tiempo de reproducción) y de la cuenta/Página (alcance, visitas al perfil, clics al enlace, seguidores).",
+    { red: RED_META, dias: z.number().int().min(1).max(30).default(7) },
+    wrap(({ red, dias }) => metaMetrics({ red, days: dias })),
   );
   return s;
 }

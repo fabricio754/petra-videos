@@ -10,6 +10,8 @@ const SCOPES = [
   "instagram_basic",
   "instagram_manage_comments",
   "business_management",
+  "read_insights",
+  "instagram_manage_insights",
 ];
 
 export function metaAuthUrl(redirectUri, state) {
@@ -148,4 +150,73 @@ export async function metaCommentOnPost({ red, post_id, text }) {
   const path = red === "instagram" ? `${post_id}/comments` : `${post_id}/comments`;
   const j = await graph(path, { method: "POST", query: { message: text }, token: t.page_token });
   return { comment_id: j.id };
+}
+
+// ---------- Métricas (insights) ----------
+// Cada métrica se pide por separado: si Meta retira o renombra una, las demás siguen funcionando.
+async function tryMetric(path, query, token) {
+  try {
+    const j = await graph(path, { query, token });
+    return j.data ?? [];
+  } catch (e) {
+    return { error: String(e.message).slice(0, 160) };
+  }
+}
+
+function sumValues(item) {
+  if (!item) return null;
+  if (item.total_value) return item.total_value.value ?? null;
+  const vals = item.values ?? [];
+  if (!vals.length) return null;
+  if (vals.length === 1) return typeof vals[0].value === "object" ? vals[0].value : vals[0].value;
+  return vals.reduce((a, v) => a + (typeof v.value === "number" ? v.value : 0), 0);
+}
+
+const IG_MEDIA_METRICS = ["views", "reach", "likes", "comments", "shares", "saved", "total_interactions", "ig_reels_avg_watch_time", "ig_reels_video_view_total_time"];
+const IG_ACCOUNT_METRICS = ["reach", "views", "accounts_engaged", "total_interactions", "profile_views", "website_clicks", "profile_links_taps", "follows_and_unfollows"];
+const FB_PAGE_METRICS = ["page_impressions_unique", "page_post_engagements", "page_views_total", "page_daily_follows_unique", "page_video_views"];
+
+export async function metaMetrics({ red, days = 7 }) {
+  const t = await meta();
+  const until = Math.floor(Date.now() / 1000);
+  const since = until - days * 86400;
+  const posts = await metaRecentPosts({ red, days });
+
+  if (red === "instagram") {
+    const por_publicacion = [];
+    for (const p of posts) {
+      const row = { post_id: p.post_id, fecha: p.fecha, enlace: p.enlace, texto: p.texto };
+      for (const m of IG_MEDIA_METRICS) {
+        const d = await tryMetric(`${p.post_id}/insights`, { metric: m }, t.page_token);
+        row[m] = Array.isArray(d) ? sumValues(d[0]) : null;
+      }
+      por_publicacion.push(row);
+    }
+    const cuenta = {};
+    for (const m of IG_ACCOUNT_METRICS) {
+      const d = await tryMetric(`${t.ig_user_id}/insights`, { metric: m, period: "day", metric_type: "total_value", since, until }, t.page_token);
+      cuenta[m] = Array.isArray(d) ? sumValues(d[0]) : null;
+    }
+    const perfil = await graph(t.ig_user_id, { query: { fields: "followers_count,media_count" }, token: t.page_token }).catch(() => ({}));
+    cuenta.seguidores = perfil.followers_count ?? null;
+    return { red, desde: new Date(since * 1000).toISOString().slice(0, 10), dias: days, cuenta, por_publicacion };
+  }
+
+  // Facebook: reels (video_insights) + Página
+  const por_publicacion = [];
+  for (const p of posts.filter((x) => x.tipo === "REEL")) {
+    const d = await tryMetric(`${p.post_id}/video_insights`, {}, t.page_token);
+    const row = { post_id: p.post_id, fecha: p.fecha, enlace: p.enlace, texto: p.texto };
+    if (Array.isArray(d)) for (const it of d) row[it.name] = sumValues(it);
+    else row.error = d.error;
+    por_publicacion.push(row);
+  }
+  const pagina = {};
+  for (const m of FB_PAGE_METRICS) {
+    const d = await tryMetric(`${t.page_id}/insights`, { metric: m, period: "day", since, until }, t.page_token);
+    pagina[m] = Array.isArray(d) ? sumValues(d[0]) : null;
+  }
+  const info = await graph(t.page_id, { query: { fields: "followers_count,fan_count" }, token: t.page_token }).catch(() => ({}));
+  pagina.seguidores = info.followers_count ?? info.fan_count ?? null;
+  return { red, desde: new Date(since * 1000).toISOString().slice(0, 10), dias: days, pagina, por_publicacion };
 }
