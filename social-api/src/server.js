@@ -38,8 +38,51 @@ function page(title, body) {
 <body style="font-family:system-ui;max-width:560px;margin:40px auto;padding:0 16px"><h2>${title}</h2>${body}</body>`;
 }
 
-app.get("/", async (_req, res) => {
-  res.json({ servicio: "petra-social-api", ok: true, conexiones: await tokenStatus().catch(() => ({})) });
+const FOOT = `<hr><p style="font-size:14px"><a href="/privacidad">Política de privacidad</a> · <a href="/terminos">Términos del servicio</a> · Contacto: fabricio@petrasecondaries.com</p>`;
+
+app.get("/", async (req, res) => {
+  if (!(req.headers.accept ?? "").includes("text/html")) {
+    return res.json({ servicio: "petra-social-api", ok: true, conexiones: await tokenStatus().catch(() => ({})) });
+  }
+  res.send(page("Petra Social", `
+<p><b>Petra Social</b> es la herramienta interna de <b>Soy Petra</b> (Petra Secondaries, Colombia) para gestionar sus propias cuentas en redes sociales: YouTube, Facebook, Instagram y TikTok.</p>
+<p>Con ella el equipo de Soy Petra:</p>
+<ul><li>Lee y responde los comentarios que reciben sus propios videos.</li>
+<li>Consulta las métricas de sus propios videos (vistas, me gusta, comentarios, compartidos, tiempo de reproducción) para decidir qué contenido publicar.</li></ul>
+<p>Solo se conectan cuentas que pertenecen a Soy Petra. No se publica contenido en cuentas de terceros, no se venden datos y no se usan para publicidad.</p>
+<p><b>Conexiones activas:</b> ${Object.entries(await tokenStatus().catch(() => ({}))).map(([k, v]) => `${k}: ${v?.conectado ? "conectado" : "pendiente"}`).join(" · ")}</p>
+${FOOT}`));
+});
+
+app.get("/privacidad", (_req, res) => res.send(page("Política de privacidad — Petra Social", `
+<p>Última actualización: 1 de diciembre de 2026.</p>
+<p>Petra Social es una herramienta interna de Petra Secondaries («Soy Petra», Bogotá, Colombia) que se conecta únicamente a las cuentas de redes sociales de Soy Petra (YouTube, Facebook, Instagram y TikTok) con autorización expresa de su administrador.</p>
+<h3>Qué datos usamos</h3>
+<ul><li>Datos públicos de las cuentas de Soy Petra (nombre, identificador, videos publicados).</li>
+<li>Métricas de esos videos (vistas, me gusta, comentarios, compartidos, tiempo de reproducción).</li>
+<li>Comentarios públicos que otras personas dejan en los videos de Soy Petra (nombre de usuario y texto), solo para leerlos y responderlos.</li></ul>
+<h3>Para qué los usamos</h3>
+<p>Para responder comentarios como la marca y para medir qué contenido funciona mejor. No vendemos ni compartimos estos datos con terceros, no los usamos para publicidad y no creamos perfiles de personas.</p>
+<h3>Dónde se guardan</h3>
+<p>Los permisos (tokens) se guardan cifrados en tránsito en una base de datos privada (Render, EE. UU.). Las métricas se copian a nuestro espacio de trabajo interno. Los comentarios no se almacenan de forma permanente.</p>
+<h3>Cómo eliminar los datos</h3>
+<p>El administrador puede revocar el acceso en cualquier momento desde la configuración de cada red (Google, Meta o TikTok). Cualquier persona puede pedir que eliminemos datos suyos escribiendo a fabricio@petrasecondaries.com; respondemos en un máximo de 15 días hábiles.</p>
+<h3>Contacto</h3><p>fabricio@petrasecondaries.com</p>${FOOT}`)));
+
+app.get("/terminos", (_req, res) => res.send(page("Términos del servicio — Petra Social", `
+<p>Última actualización: 1 de diciembre de 2026.</p>
+<p>Petra Social es una herramienta de uso interno de Petra Secondaries («Soy Petra»). Solo pueden usarla miembros autorizados del equipo de Soy Petra y solo sobre las cuentas de redes sociales de Soy Petra.</p>
+<ul><li>El uso debe cumplir las condiciones de YouTube, Meta y TikTok.</li>
+<li>Las respuestas a comentarios se publican en nombre de Soy Petra y deben ser respetuosas y veraces.</li>
+<li>No se permite usar la herramienta para enviar spam, recopilar datos de terceros ni publicar en cuentas ajenas.</li>
+<li>Soy Petra puede suspender el acceso en cualquier momento.</li></ul>
+<p>Contacto: fabricio@petrasecondaries.com</p>${FOOT}`)));
+
+// Verificación de dominio por archivo (TikTok y otros): TIKTOK_VERIFY_FILE="nombre.txt|contenido"
+app.get("/:file([A-Za-z0-9_\\-]+\\.txt)", (req, res, next) => {
+  const [name, content] = (process.env.TIKTOK_VERIFY_FILE ?? "").split("|");
+  if (name && req.params.file === name) return res.type("text/plain").send(content ?? "");
+  next();
 });
 
 app.get("/oauth/google/start", (req, res) => {
