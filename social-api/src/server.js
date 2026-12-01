@@ -206,7 +206,7 @@ function buildServer() {
   // Ver videos ajenos (Cazador, Desarmador)
   s.tool(
     "ver_video",
-    "Para el Cazador y el Desarmador: baja un video público de TikTok o Instagram (Reel) y devuelve sus cuadros como imágenes (denso en el gancho 0–3 s y luego a lo largo de todo el video), la transcripción con tiempos (TikTok), el texto de la publicación y sus números. Tú miras los cuadros y describes el gancho visual, las tomas y el texto en pantalla. Nada se guarda.",
+    "Para el Cazador y el Desarmador: baja un video público de TikTok, Instagram (Reel) o YouTube (Short) y devuelve sus cuadros como imágenes (denso en el gancho 0–3 s y luego a lo largo de todo el video), la transcripción del audio con tiempos, el texto de la publicación y sus números. Tú miras los cuadros y describes el gancho visual, las tomas y el texto en pantalla. Nada se guarda.",
     { url: z.string().url(), max_cuadros: z.number().int().min(6).max(30).default(20) },
     async (args) => {
       try {

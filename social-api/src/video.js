@@ -1,4 +1,4 @@
-// ver_video: baja un video público (TikTok o Instagram Reel), saca cuadros con ffmpeg
+// ver_video: baja un video público (TikTok, Instagram Reel o YouTube Short), saca cuadros con ffmpeg
 // y los devuelve como imágenes para que el agente los mire él mismo.
 // Nada se guarda: todo vive en una carpeta temporal que se borra al terminar.
 import { mkdtemp, rm, readFile, writeFile } from "node:fs/promises";
@@ -74,15 +74,29 @@ async function resolve(url) {
     };
   }
   if (/instagram\.com/.test(url)) {
-    const it = await apifyRunSync("apify~instagram-scraper", { directUrls: [url], resultsType: "posts", resultsLimit: 1 });
+    const [it, tr] = await Promise.all([
+      apifyRunSync("apify~instagram-scraper", { directUrls: [url], resultsType: "posts", resultsLimit: 1 }),
+      apifyRunSync("tubetext~instagram-reels-transcript", { urls: [url], includeTimestampedText: true }).catch(() => null),
+    ]);
     if (!it.videoUrl) throw new Error("Esa publicación de Instagram no tiene video.");
     return {
       red: "Instagram", video: it.videoUrl, texto: it.caption, cuenta: it.ownerUsername,
       vistas: it.videoPlayCount ?? it.videoViewCount, comentarios: it.commentsCount, duracion: it.videoDuration,
-      transcripcion: null,
+      transcripcion: tr?.timestampedText || tr?.transcript || (tr?.audioType ? `sin voz (${tr.audioType}${tr.musicTitle ? ": " + tr.musicTitle : ""})` : null),
     };
   }
-  throw new Error("Por ahora ver_video funciona con enlaces de TikTok e Instagram.");
+  if (/youtube\.com|youtu\.be/.test(url)) {
+    const it = await apifyRunSync("dami_studio~youtube-video-downloader", {
+      urls: [url], quality: "360", subtitles: true, subLangs: "es,en", maxMegabytes: 80,
+    });
+    if (!it.mediaUrl) throw new Error("YouTube no entregó el video.");
+    const sub = it.subtitles?.find((x) => /\.es\./.test(x.key ?? "")) ?? it.subtitles?.[0];
+    return {
+      red: "YouTube", video: it.mediaUrl, texto: it.title, cuenta: it.channel, vistas: it.viewCount,
+      duracion: it.durationSeconds, transcripcion: sub ? await vttToText(sub.url) : null,
+    };
+  }
+  throw new Error("ver_video funciona con enlaces de TikTok, Instagram y YouTube.");
 }
 
 // Momentos a capturar: denso en el gancho (0–3 s) y luego parejo hasta el final.
@@ -116,7 +130,7 @@ export async function verVideo({ url, max_cuadros = 20 }) {
     const info = {
       red: meta.red, cuenta: meta.cuenta, seguidores: meta.seguidores, vistas: meta.vistas, comentarios: meta.comentarios,
       duracion_s: Math.round(dur * 10) / 10, texto_publicacion: meta.texto,
-      transcripcion: meta.transcripcion ?? "sin subtítulos disponibles (Instagram no los entrega; lee el texto en pantalla de los cuadros)",
+      transcripcion: meta.transcripcion ?? "sin transcripción (el video no tiene voz o no se pudo transcribir); lee el texto en pantalla de los cuadros",
       cuadros: ts.map((t) => `${t}s`).join(", "),
       nota: "Mira cada cuadro tú mismo. Los primeros (0–3 s) son el gancho.",
     };
