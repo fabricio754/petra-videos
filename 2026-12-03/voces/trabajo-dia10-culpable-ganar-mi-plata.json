@@ -1,0 +1,118 @@
+{
+ "segmentos": [
+  {
+   "clip": "/root/work/clips/c33.mov",
+   "inicio": 12.0,
+   "dur": 3.3
+  },
+  {
+   "clip": "/root/work/clips/c08.mov",
+   "inicio": 1.0,
+   "dur": 2.5
+  },
+  {
+   "clip": "/root/work/clips/c05.mov",
+   "inicio": 1.6,
+   "dur": 2.6
+  },
+  {
+   "clip": "/root/work/clips/c11.mov",
+   "inicio": 10.0,
+   "dur": 3.5
+  },
+  {
+   "clip": "/root/work/clips/c60.mov",
+   "inicio": 0.3,
+   "dur": 2.5
+  }
+ ],
+ "voz": "/root/work/voces/dia10-culpable-ganar-mi-plata.mp3",
+ "palabras": "/root/work/voces/dia10-culpable-ganar-mi-plata.json",
+ "gancho": {
+  "texto": "Día 10 · Acompáñame\\Nen mi día",
+  "t1": 2.9
+ },
+ "variante": "v5a+v6a",
+ "titulo": "Día 10 · Acompáñame en mi día",
+ "subs_fin": 11.9,
+ "big": [],
+ "icons": [],
+ "cards": [],
+ "end": {
+  "t0": 11.9,
+  "title": "Toca el enlace",
+  "sub": "de mi perfil"
+ },
+ "musica": "/root/work/kit/musica/tierna/tierna-2-piano-suave.mp3",
+ "vol_musica": 0.2,
+ "textos": [
+  {
+   "t0": 0,
+   "t1": 2.9,
+   "estilo": "Hora",
+   "pos": [
+    540,
+    1150
+   ],
+   "texto": "7:00 a. m.\\N{\\c&H00FFFFFF&}Él primero"
+  },
+  {
+   "t0": 3.3,
+   "t1": 5.8,
+   "estilo": "Hora",
+   "pos": [
+    540,
+    1150
+   ],
+   "texto": "9:00 a. m.\\N{\\c&H00FFFFFF&}Me escriben"
+  },
+  {
+   "t0": 5.8,
+   "t1": 8.4,
+   "estilo": "Hora",
+   "pos": [
+    540,
+    1150
+   ],
+   "texto": "11:00 a. m.\\N{\\c&H00FFFFFF&}Mi conjunto"
+  },
+  {
+   "t0": 8.4,
+   "t1": 11.9,
+   "estilo": "Hora",
+   "pos": [
+    540,
+    1150
+   ],
+   "texto": "3:00 p. m.\\N{\\c&H00FFFFFF&}A mostrar"
+  }
+ ],
+ "sfx": [
+  {
+   "f": "whoosh-3",
+   "t": 3.1,
+   "db": -18
+  },
+  {
+   "f": "ding-2",
+   "t": 3.4,
+   "db": -19
+  },
+  {
+   "f": "pop-2",
+   "t": 5.8,
+   "db": -18
+  },
+  {
+   "f": "whoosh-1",
+   "t": 8.2,
+   "db": -18
+  },
+  {
+   "f": "brillo-2",
+   "t": 11.9,
+   "db": -18
+  }
+ ],
+ "salida": "/root/work/out/dia10-culpable-ganar-mi-plata.mp4"
+}

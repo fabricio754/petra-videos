@@ -1,0 +1,75 @@
+{
+ "segmentos": [
+  {
+   "clip": "/root/work/clips/split6pm.mp4",
+   "inicio": 0,
+   "dur": 12.0
+  },
+  {
+   "clip": "/root/work/clips/c71.mov",
+   "inicio": 0.2,
+   "dur": 2.0
+  }
+ ],
+ "subs_fin": 12.0,
+ "big": [],
+ "icons": [],
+ "cards": [],
+ "end": {
+  "t0": 12.0,
+  "title": "Comenta QUIERO",
+  "sub": "y te explico"
+ },
+ "musica": "/root/work/kit/musica/emotiva/emotiva-1-piano-cuerdas.mp3",
+ "textos": [
+  {
+   "t0": 0,
+   "t1": 12.0,
+   "estilo": "Etq",
+   "pos": [
+    540,
+    960
+   ],
+   "fade": false,
+   "texto": "SOLO LAS {\\c&H0000E6FF&}MAMÁS QUE TRABAJAN{\\c&H00FFFFFF&}\\NENTENDERÁN"
+  },
+  {
+   "t0": 3.0,
+   "t1": 10.0,
+   "estilo": "Linea",
+   "pos": [
+    540,
+    1720
+   ],
+   "texto": "Responder a un cliente\\Ncon él en brazos"
+  },
+  {
+   "t0": 10.0,
+   "t1": 12.0,
+   "estilo": "Linea",
+   "pos": [
+    540,
+    780
+   ],
+   "texto": "…y no cambiarlo por nada"
+  }
+ ],
+ "sfx": [
+  {
+   "f": "pop-3",
+   "t": 3.0,
+   "db": -18
+  },
+  {
+   "f": "brillo-3",
+   "t": 10.0,
+   "db": -19
+  },
+  {
+   "f": "sello-petra-1",
+   "t": 12.0,
+   "db": -14
+  }
+ ],
+ "salida": "/root/work/out/solo-las-mamas-que-trabajan-entenderan.mp4"
+}
