@@ -10,7 +10,8 @@ El trabajo (ver ejemplo_trabajo.json) trae:
   ocultar     [[t0, t1], ...] tramos con cifra gigante: ahí el subtítulo omite la cifra
   subs_fin    segundo desde el cual ya no hay subtítulos (antes de la tarjeta final)
   big, icons, cards, end   gráficos Postcard v4 (ver postcard.py): cifra contador con etiqueta,
-              íconos 3D (icons3d/), tarjetas tipo app o notificación Petra, tarjeta final
+              íconos 3D (icons3d/), tarjetas tipo app o notificación Petra, tarjeta final.
+              El WhatsApp 318 141 9767 sale SIEMPRE los últimos 2 s, aunque no haya `end`.
   musica      mp3 de música con licencia; vol_musica (0.30 por defecto)
   salida      ruta del video final
   variante    (opcional) prueba A/B del Estilista. "v5a" = gancho instantáneo: el texto del gancho
@@ -111,11 +112,11 @@ _g1 = (job.get("gancho") or {}).get("t1", 0)
 for c in job.get("cards", []):
     if c.get("estilo") == "notif" and c["t0"] < _g1:
         dur = max(1.8, c["t1"] - c["t0"]); c["t0"] = _g1 + 0.15; c["t1"] = c["t0"] + dur
-if job.get("big") or job.get("icons") or job.get("cards") or job.get("end"):
-    fx = f"{tmp}/efectos.mp4"
-    cfg = {"input": mont, "output": fx, "big": job.get("big", []), "icons": job.get("icons", []), "cards": job.get("cards", []), "end": job.get("end"), "variante": VARIANTE}
-    json.dump(cfg, open(f"{tmp}/pc.json", "w"))
-    run([sys.executable, KIT + "/postcard.py", f"{tmp}/pc.json"])
+# Siempre pasa por Postcard: el WhatsApp va en los últimos 2 s de todos los videos (cambio 3 dic).
+fx = f"{tmp}/efectos.mp4"
+cfg = {"input": mont, "output": fx, "big": job.get("big", []), "icons": job.get("icons", []), "cards": job.get("cards", []), "end": job.get("end"), "variante": VARIANTE, "total": total}
+json.dump(cfg, open(f"{tmp}/pc.json", "w"))
+run([sys.executable, KIT + "/postcard.py", f"{tmp}/pc.json"])
 
 # 3. Subtítulos (frases de máx. 3 palabras / 16 letras)
 def ts(x):

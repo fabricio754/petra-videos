@@ -5,7 +5,10 @@ Claves del trabajo:
   big:   [{text:"$50.000", t0, t1, y, size, label:"por cada visita"}]  la cifra cuenta desde 0
   icons: [{name, t0, t1, side:left|right|center}]   usa icons3d/<name>.png (si no existe, icons/)
   cards: [{t0, t1, icon, title, sub, estilo:"app"|"notif", y}]  tarjetas tipo app / notificación Petra
-  end:   {t0, title, sub}   + número de WhatsApp debajo (decisión de Fabricio, 1 dic)
+  end:   {t0, title, sub}   tarjeta final
+  WhatsApp 318 141 9767: SIEMPRE en pantalla los últimos 2 s (cambio de Fabricio, 3 dic), haya o no
+         `end`. Entra con end.t0 o, si no hay `end` (o empieza tarde), 2,7 s antes del final para quedar
+         quieto y legible los últimos 2 s. Clave `total` = duración del video (si falta, se mide).
   variante "v7a" (Estilista, 3 dic) = cierre «QUIERO grande»: si end.title dice «Comenta», en vez de
          la tarjeta oscura sale la palabra GIGANTE detrás de Del Mar (como las cifras), la píldora
          «Comenta» arriba y end.sub debajo, y una caja de comentario que escribe la palabra letra por
@@ -24,6 +27,10 @@ src, out = cfg["input"], cfg["output"]
 VARIANTES = set(str(cfg.get("variante") or "").replace(" ", "").split("+")) - {""}
 _ec = cfg.get("end") or {}
 V7A = "v7a" in VARIANTES and "comenta" in str(_ec.get("title", "")).lower()
+TOTAL = cfg.get("total") or float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration",
+                                                 "-of", "csv=p=0", src], capture_output=True, text=True).stdout.strip() or 0)
+WA_T0 = max(0.0, TOTAL - 2.7)  # whatsapp_layer tarda 0,7 s en entrar: queda quieto los últimos 2 s
+if _ec.get("t0") is not None: WA_T0 = min(WA_T0, _ec["t0"])
 session = new_session("u2net_human_seg") if (cfg.get("big") or V7A) else None
 
 def font(name, size):
@@ -190,22 +197,6 @@ def end_card(t0, t, title, sub):
     lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     y = int(H * 0.66 + (1 - k) * 140) - pad
     lay.alpha_composite(fade(card, clamp(k * 1.5)), ((W - card.width) // 2, y))
-    # Número de WhatsApp (decisión de Fabricio, 1 dic): texto grande, ícono genérico de chat
-    k2 = back((t - t0 - 0.25) / 0.45, 1.3)
-    if t - t0 > 0.25:
-        pw, ph = 860, 130
-        wa = Image.new("RGBA", (pw, ph), (0, 0, 0, 0)); d2 = ImageDraw.Draw(wa)
-        d2.rounded_rectangle((0, 0, pw - 1, ph - 1), radius=65, fill=(255, 255, 255, 240))
-        d2.ellipse((18, 15, 118, 115), fill=VERDE + (255,))
-        mi = ICON2D["message-circle"].resize((62, 62)); w3 = Image.new("RGBA", mi.size, (255, 255, 255, 255)); w3.putalpha(mi.getchannel("A"))
-        wa.alpha_composite(w3, (37, 34))
-        f3 = font("Bold", 58)
-        txt = "WhatsApp 318 141 9767"
-        tw = d2.textlength(txt, font=f3)
-        d2.text((135 + (pw - 150 - tw) / 2, 30), txt, font=f3, fill=(25, 25, 30, 255))
-        wa, pad2 = shadow(wa, r=16, off=(0, 10), a=0.4)
-        y2 = int(H * 0.66 + 175 + (1 - k2) * 120) - pad2
-        lay.alpha_composite(fade(wa, clamp(k2 * 1.5)), ((W - wa.width) // 2, y2))
     return lay
 
 # ---------- variante v7a: cierre «QUIERO grande» ----------
@@ -334,7 +325,7 @@ while True:
         fr = base
         cc = caja_comentario(ec["t0"], t, pal)
         if cc: fr.alpha_composite(cc)
-        fr.alpha_composite(whatsapp_layer(ec["t0"], t))
     elif ec and t >= ec["t0"]: fr.alpha_composite(end_card(ec["t0"], t, ec["title"], ec["sub"]))
+    if t >= WA_T0: fr.alpha_composite(whatsapp_layer(WA_T0, t))
     enc.stdin.write(fr.convert("RGB").tobytes()); i += 1
 enc.stdin.close(); enc.wait(); print("frames", i)
