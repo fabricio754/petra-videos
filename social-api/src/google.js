@@ -1,5 +1,6 @@
 // YouTube: comentarios (Data API v3) y métricas (YouTube Analytics API).
 import { getToken, saveToken } from "./store.js";
+import { marca } from "./marca.js";
 
 const SCOPES = [
   "https://www.googleapis.com/auth/youtube.force-ssl",
@@ -35,13 +36,15 @@ export async function googleExchange(code, redirectUri) {
   const j = await r.json();
   if (!r.ok || !j.refresh_token) throw new Error(`Google no devolvió refresh_token: ${JSON.stringify(j)}`);
   await saveToken("google", { refresh_token: j.refresh_token, saved_at: new Date().toISOString() });
-  cached = { token: null, exp: 0 }; // nueva cuenta: olvidar el token anterior
+  cache.delete(marca().id); // nueva cuenta: olvidar el token anterior
   return true;
 }
 
-let cached = { token: null, exp: 0 };
+// Un token en memoria por marca (sp / inm).
+const cache = new Map();
 async function accessToken() {
-  if (cached.token && Date.now() < cached.exp - 60_000) return cached.token;
+  const cached = cache.get(marca().id);
+  if (cached?.token && Date.now() < cached.exp - 60_000) return cached.token;
   const t = await getToken("google");
   if (!t?.refresh_token) throw new Error("YouTube no está autorizado todavía. Abre /oauth/google/start.");
   const r = await fetch("https://oauth2.googleapis.com/token", {
@@ -56,8 +59,8 @@ async function accessToken() {
   });
   const j = await r.json();
   if (!r.ok) throw new Error(`No se pudo renovar el acceso a YouTube: ${JSON.stringify(j)}`);
-  cached = { token: j.access_token, exp: Date.now() + j.expires_in * 1000 };
-  return cached.token;
+  cache.set(marca().id, { token: j.access_token, exp: Date.now() + j.expires_in * 1000 });
+  return j.access_token;
 }
 
 async function yt(path, { method = "GET", query = {}, body } = {}) {
