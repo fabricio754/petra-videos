@@ -4,12 +4,15 @@
 //   GET  /oauth/google/start    autorizar YouTube (requiere ?key=SETUP_KEY)
 //   GET  /oauth/meta/start      autorizar Facebook + Instagram (requiere ?key=SETUP_KEY)
 //   POST /mcp/:secret           endpoint MCP (Streamable HTTP, sin estado)
+// Marcas: MCP_SECRET abre Soy Petra (sp); MCP_SECRET_INM abre Petra Inmobiliaria (inm).
+// Los /oauth/*/start aceptan ?marca=inm para autorizar las cuentas de Petra Inmobiliaria.
 import crypto from "node:crypto";
 import express from "express";
 import { z } from "zod";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import { initStore, tokenStatus } from "./store.js";
+import { conMarca, marca, MARCAS } from "./marca.js";
 import { googleAuthUrl, googleExchange, ytChannel, ytRecentVideos, ytListComments, ytReply, ytCommentOnVideo, ytAnalytics, ytSearchInsights, ytRetention, ytTrafficSources } from "./google.js";
 import { verVideo } from "./video.js";
 import { metaAuthUrl, metaExchange, metaRecentPosts, metaListComments, metaReply, metaCommentOnPost, metaMetrics } from "./meta.js";
@@ -17,6 +20,7 @@ import { metaAuthUrl, metaExchange, metaRecentPosts, metaListComments, metaReply
 const PORT = process.env.PORT || 10000;
 const BASE_URL = (process.env.BASE_URL || "").replace(/\/$/, "");
 const MCP_SECRET = process.env.MCP_SECRET;
+const MCP_SECRET_INM = process.env.MCP_SECRET_INM;
 const SETUP_KEY = process.env.SETUP_KEY;
 
 const app = express();
@@ -24,15 +28,20 @@ app.use(express.json({ limit: "1mb" }));
 
 // ---------- OAuth (una sola vez por red) ----------
 const states = new Map();
-function newState(provider) {
+function newState(provider, marcaId) {
   const s = crypto.randomBytes(16).toString("hex");
-  states.set(s, { provider, exp: Date.now() + 15 * 60_000 });
+  states.set(s, { provider, marca: marcaId, exp: Date.now() + 15 * 60_000 });
   return s;
 }
+// Devuelve la marca del pedido si el state es válido; si no, null.
 function checkState(s, provider) {
   const v = states.get(s);
   states.delete(s);
-  return v && v.provider === provider && v.exp > Date.now();
+  return v && v.provider === provider && v.exp > Date.now() ? v.marca : null;
+}
+function marcaDe(req) {
+  const m = String(req.query.marca ?? "sp");
+  return MARCAS[m] ? m : null;
 }
 function page(title, body) {
   return `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${title}</title>
@@ -43,14 +52,15 @@ const FOOT = `<hr><p style="font-size:14px"><a href="/privacidad">Política de p
 
 app.get("/", async (req, res) => {
   if (!(req.headers.accept ?? "").includes("text/html")) {
-    return res.json({ servicio: "petra-social-api", ok: true, conexiones: await tokenStatus().catch(() => ({})) });
+    return res.json({ servicio: "petra-social-api", ok: true, conexiones: await tokenStatus().catch(() => ({})), conexiones_inm: await conMarca("inm", () => tokenStatus()).catch(() => ({})) });
   }
   res.send(page("Petra Social", `
 <p><b>Petra Social</b> es la herramienta interna de <b>Soy Petra</b> (Petra Secondaries, Colombia) para gestionar sus propias cuentas en redes sociales: YouTube, Facebook, Instagram y TikTok.</p>
 <p>Con ella el equipo de Soy Petra:</p>
 <ul><li>Lee y responde los comentarios que reciben sus propios videos.</li>
 <li>Consulta las métricas de sus propios videos (vistas, me gusta, comentarios, compartidos, tiempo de reproducción) para decidir qué contenido publicar.</li></ul>
-<p>Solo se conectan cuentas que pertenecen a Soy Petra. No se publica contenido en cuentas de terceros, no se venden datos y no se usan para publicidad.</p>
+<p>También la usa <b>Petra Inmobiliaria</b>, de la misma empresa, para sus propias cuentas, con permisos y datos separados.</p>
+<p>Solo se conectan cuentas que pertenecen a Soy Petra o a Petra Inmobiliaria. No se publica contenido en cuentas de terceros, no se venden datos y no se usan para publicidad.</p>
 <p><b>Conexiones activas:</b> ${Object.entries(await tokenStatus().catch(() => ({}))).map(([k, v]) => `${k}: ${v?.conectado ? "conectado" : "pendiente"}`).join(" · ")}</p>
 ${FOOT}`));
 });
@@ -88,14 +98,19 @@ app.get("/:file([A-Za-z0-9_\\-]+\\.txt)", (req, res, next) => {
 
 app.get("/oauth/google/start", (req, res) => {
   if (!SETUP_KEY || req.query.key !== SETUP_KEY) return res.status(403).send(page("Sin permiso", "<p>Falta la clave de configuración.</p>"));
-  res.redirect(googleAuthUrl(`${BASE_URL}/oauth/google/callback`, newState("google")));
+  const m = marcaDe(req);
+  if (!m) return res.status(400).send(page("Marca desconocida", "<p>Usa marca=sp o marca=inm.</p>"));
+  res.redirect(googleAuthUrl(`${BASE_URL}/oauth/google/callback`, newState("google", m)));
 });
 app.get("/oauth/google/callback", async (req, res) => {
   try {
-    if (!checkState(req.query.state, "google")) throw new Error("La solicitud venció. Vuelve a empezar.");
-    await googleExchange(req.query.code, `${BASE_URL}/oauth/google/callback`);
-    const ch = await ytChannel();
-    res.send(page("YouTube conectado ✅", `<p>Canal: <b>${ch.nombre}</b>. Ya puedes cerrar esta pestaña.</p>`));
+    const m = checkState(req.query.state, "google");
+    if (!m) throw new Error("La solicitud venció. Vuelve a empezar.");
+    const ch = await conMarca(m, async () => {
+      await googleExchange(req.query.code, `${BASE_URL}/oauth/google/callback`);
+      return ytChannel();
+    });
+    res.send(page("YouTube conectado ✅", `<p>Marca: <b>${MARCAS[m].nombre}</b><br>Canal: <b>${ch.nombre}</b>. Ya puedes cerrar esta pestaña.</p>`));
   } catch (e) {
     res.status(400).send(page("No se pudo conectar YouTube", `<pre>${String(e.message).slice(0, 800)}</pre>`));
   }
@@ -103,13 +118,16 @@ app.get("/oauth/google/callback", async (req, res) => {
 
 app.get("/oauth/meta/start", (req, res) => {
   if (!SETUP_KEY || req.query.key !== SETUP_KEY) return res.status(403).send(page("Sin permiso", "<p>Falta la clave de configuración.</p>"));
-  res.redirect(metaAuthUrl(`${BASE_URL}/oauth/meta/callback`, newState("meta")));
+  const m = marcaDe(req);
+  if (!m) return res.status(400).send(page("Marca desconocida", "<p>Usa marca=sp o marca=inm.</p>"));
+  res.redirect(metaAuthUrl(`${BASE_URL}/oauth/meta/callback`, newState("meta", m)));
 });
 app.get("/oauth/meta/callback", async (req, res) => {
   try {
-    if (!checkState(req.query.state, "meta")) throw new Error("La solicitud venció. Vuelve a empezar.");
-    const r = await metaExchange(req.query.code, `${BASE_URL}/oauth/meta/callback`);
-    res.send(page("Facebook e Instagram conectados ✅", `<p>Página: <b>${r.page}</b><br>Instagram: <b>${r.instagram ?? "no vinculado"}</b>. Ya puedes cerrar esta pestaña.</p>`));
+    const m = checkState(req.query.state, "meta");
+    if (!m) throw new Error("La solicitud venció. Vuelve a empezar.");
+    const r = await conMarca(m, () => metaExchange(req.query.code, `${BASE_URL}/oauth/meta/callback`));
+    res.send(page("Facebook e Instagram conectados ✅", `<p>Marca: <b>${MARCAS[m].nombre}</b><br>Página: <b>${r.page}</b><br>Instagram: <b>${r.instagram ?? "no vinculado"}</b>. Ya puedes cerrar esta pestaña.</p>`));
   } catch (e) {
     res.status(400).send(page("No se pudo conectar Facebook/Instagram", `<pre>${String(e.message).slice(0, 800)}</pre>`));
   }
@@ -128,12 +146,13 @@ const wrap = (fn) => async (args) => {
 const RED_META = z.enum(["facebook", "instagram"]);
 
 function buildServer() {
-  const s = new McpServer({ name: "petra-social-api", version: "0.1.0" });
+  const M = marca().nombre;
+  const s = new McpServer({ name: marca().id === "inm" ? "petra-social-inm" : "petra-social-api", version: "0.2.0" });
 
   s.tool("estado_conexiones", "Dice qué redes están autorizadas (YouTube, Facebook/Instagram).", {}, wrap(() => tokenStatus()));
 
   // YouTube
-  s.tool("youtube_canal", "Datos del canal de YouTube de Soy Petra (suscriptores, videos).", {}, wrap(() => ytChannel()));
+  s.tool("youtube_canal", `Datos del canal de YouTube de ${M} (suscriptores, videos).`, {}, wrap(() => ytChannel()));
   s.tool(
     "youtube_videos_recientes",
     "Videos/Shorts del canal publicados en los últimos N días, con vistas, me gusta y número de comentarios.",
@@ -148,7 +167,7 @@ function buildServer() {
   );
   s.tool(
     "youtube_responder",
-    "Responde públicamente a un comentario de YouTube como el canal de Soy Petra.",
+    `Responde públicamente a un comentario de YouTube como el canal de ${M}.`,
     { comment_id: z.string(), texto: z.string().min(1).max(1000) },
     wrap(({ comment_id, texto }) => ytReply(comment_id, texto)),
   );
@@ -197,7 +216,7 @@ function buildServer() {
   // Facebook / Instagram
   s.tool(
     "meta_publicaciones_recientes",
-    "Publicaciones/reels recientes de la Página de Facebook o de Instagram de Soy Petra, con su post_id.",
+    `Publicaciones/reels recientes de la Página de Facebook o de Instagram de ${M}, con su post_id.`,
     { red: RED_META, dias: z.number().int().min(1).max(60).default(7) },
     wrap(({ red, dias }) => metaRecentPosts({ red, days: dias })),
   );
@@ -209,7 +228,7 @@ function buildServer() {
   );
   s.tool(
     "meta_responder",
-    "Responde públicamente a un comentario de Facebook o Instagram como la marca Soy Petra.",
+    `Responde públicamente a un comentario de Facebook o Instagram como la marca ${M}.`,
     { red: RED_META, comment_id: z.string(), texto: z.string().min(1).max(1000) },
     wrap(({ red, comment_id, texto }) => metaReply({ red, comment_id, text: texto })),
   );
@@ -221,7 +240,7 @@ function buildServer() {
   );
   s.tool(
     "meta_metricas",
-    "Métricas de Facebook o Instagram de Soy Petra en los últimos N días: por publicación/reel (vistas, alcance, likes, comentarios, compartidos, guardados, tiempo de reproducción) y de la cuenta/Página (alcance, visitas al perfil, clics al enlace, seguidores).",
+    `Métricas de Facebook o Instagram de ${M} en los últimos N días: por publicación/reel (vistas, alcance, likes, comentarios, compartidos, guardados, tiempo de reproducción) y de la cuenta/Página (alcance, visitas al perfil, clics al enlace, seguidores).`,
     { red: RED_META, dias: z.number().int().min(1).max(30).default(7) },
     wrap(({ red, dias }) => metaMetrics({ red, days: dias })),
   );
@@ -242,8 +261,15 @@ function buildServer() {
 }
 
 app.all("/mcp/:secret", async (req, res) => {
-  if (!MCP_SECRET || req.params.secret !== MCP_SECRET) return res.status(404).end();
+  let m = null;
+  if (MCP_SECRET && req.params.secret === MCP_SECRET) m = "sp";
+  else if (MCP_SECRET_INM && req.params.secret === MCP_SECRET_INM) m = "inm";
+  if (!m) return res.status(404).end();
   if (req.method !== "POST") return res.status(405).json({ error: "Usa POST" });
+  return conMarca(m, () => atenderMcp(req, res));
+});
+
+async function atenderMcp(req, res) {
   try {
     const server = buildServer();
     const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined });
@@ -256,7 +282,7 @@ app.all("/mcp/:secret", async (req, res) => {
   } catch (e) {
     if (!res.headersSent) res.status(500).json({ jsonrpc: "2.0", error: { code: -32603, message: e.message }, id: null });
   }
-});
+}
 
 await initStore().catch((e) => console.error("No se pudo preparar la base de datos:", e.message));
 app.listen(PORT, () => console.log(`petra-social-api escuchando en ${PORT}`));

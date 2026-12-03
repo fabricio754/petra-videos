@@ -1,5 +1,6 @@
 // Facebook (Página) e Instagram (cuenta profesional): comentarios por Graph API.
 import { getToken, saveToken } from "./store.js";
+import { marca } from "./marca.js";
 
 const V = "v21.0";
 const SCOPES = [
@@ -50,10 +51,11 @@ export async function metaExchange(code, redirectUri) {
     },
   });
   const pages = await graph("me/accounts", { query: { fields: "id,name,access_token,instagram_business_account{id,username}" }, token: long.access_token });
-  const wanted = process.env.META_PAGE_ID;
-  const page = (pages.data ?? []).find((p) => (wanted ? p.id === wanted : /soy petra/i.test(p.name)));
+  const m = marca();
+  const wanted = m.pagina();
+  const page = (pages.data ?? []).find((p) => (wanted ? p.id === wanted : m.patron.test(p.name)));
   if (!page) {
-    throw new Error(`No encontré la Página de Soy Petra entre: ${(pages.data ?? []).map((p) => `${p.name} (${p.id})`).join(", ")}`);
+    throw new Error(`No encontré la Página de ${m.nombre} entre: ${(pages.data ?? []).map((p) => `${p.name} (${p.id})`).join(", ")}`);
   }
   await saveToken("meta", {
     page_id: page.id,

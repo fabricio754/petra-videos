@@ -1,5 +1,6 @@
 // Guarda los tokens de cada red en Postgres (tabla propia de Soy Petra).
 import pg from "pg";
+import { clave } from "./marca.js";
 
 const TABLE = "social.soy_petra_social_tokens";
 let pool = null;
@@ -44,6 +45,7 @@ export async function initStore() {
 }
 
 export async function saveToken(provider, data) {
+  provider = clave(provider);
   memory.set(provider, data);
   if (!pool) return;
   await pool.query(
@@ -54,6 +56,7 @@ export async function saveToken(provider, data) {
 }
 
 export async function getToken(provider) {
+  provider = clave(provider);
   if (memory.has(provider)) return memory.get(provider);
   if (!pool) return null;
   const r = await pool.query(`SELECT data FROM ${TABLE} WHERE provider = $1`, [provider]);
