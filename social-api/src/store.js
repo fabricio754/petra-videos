@@ -1,13 +1,29 @@
 // Guarda los tokens de cada red en Postgres (tabla propia de Soy Petra).
 import pg from "pg";
 
-const TABLE = "social.soy_petra_social_tokens"; // esquema «social» de massi-db (antes public)
+const TABLE = "social.soy_petra_social_tokens";
 let pool = null;
 const memory = new Map();
 
+// Usuario de conexión: el de DATABASE_URL, salvo que PETRA_DB_ROL=petra_social y exista
+// PETRA_DB_PASS_SOCIAL. En node-pg, el connectionString gana sobre user/password,
+// así que se cambia el usuario dentro de la URL.
+function connectionString() {
+  const url = process.env.DATABASE_URL;
+  if (process.env.PETRA_DB_ROL === "petra_social" && process.env.PETRA_DB_PASS_SOCIAL) {
+    const u = new URL(url);
+    u.username = "petra_social";
+    u.password = encodeURIComponent(process.env.PETRA_DB_PASS_SOCIAL);
+    return u.toString();
+  }
+  return url;
+}
+
 if (process.env.DATABASE_URL) {
+  const conn = connectionString();
+  console.log(`Base de datos: conectando como «${decodeURIComponent(new URL(conn).username)}»`);
   pool = new pg.Pool({
-    connectionString: process.env.DATABASE_URL,
+    connectionString: conn,
     ssl: process.env.DATABASE_URL.includes("render.com") ? { rejectUnauthorized: false } : undefined,
     max: 3,
   });
@@ -15,12 +31,16 @@ if (process.env.DATABASE_URL) {
 
 export async function initStore() {
   if (!pool) return;
-  await pool.query("CREATE SCHEMA IF NOT EXISTS social");
-  await pool.query(`CREATE TABLE IF NOT EXISTS ${TABLE} (
+  // El schema «social» ya existe; el usuario petra_social no puede crear schemas.
+  try {
+    await pool.query(`CREATE TABLE IF NOT EXISTS ${TABLE} (
     provider TEXT PRIMARY KEY,
     data JSONB NOT NULL,
     updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
   )`);
+  } catch (e) {
+    console.error(`No se pudo verificar/crear ${TABLE} (se sigue arrancando; la tabla ya existe):`, e.message);
+  }
 }
 
 export async function saveToken(provider, data) {
