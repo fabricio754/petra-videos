@@ -21,6 +21,12 @@ El trabajo (ver ejemplo_trabajo.json) trae:
               (caja rosada) hasta la tarjeta final, para que quien llega a mitad del video sepa de qué
               se trata y no se vaya entre el segundo 3 y el 6. Se oculta en los tramos de cifra (big).
               Clave opcional "titulo" para cambiar ese texto. Se pueden juntar: "v5a+v6a".
+              "v7a" = cierre «QUIERO grande» (solo si end.title dice «Comenta»): palabra gigante detrás
+              de Del Mar + caja de comentario que la escribe y toca enviar (ver postcard.py).
+  textos      (opcional) [{t0, t1, texto, estilo: Linea|Item|Pov|Etq|Hora, pos:[x,y], fade}] textos libres
+              para recetas (listas, POV, hora, pantalla partida)
+  sfx         (opcional) [{f:"riser-1", t, db}] efectos de kit/sfx/ en tiempos exactos (reemplaza los
+              automáticos); también sirve en videos sin voz
   estilo      "v3" (por defecto) o "v2". v3: color cálido, zoom en cada corte, gancho en caja rosada,
               subtítulos palabra por palabra con la palabra activa en amarillo y efectos de sonido
 Pasos: montaje 1080x1920 con corrección de HDR → efectos Postcard → subtítulos → mezcla
@@ -107,7 +113,7 @@ for c in job.get("cards", []):
         dur = max(1.8, c["t1"] - c["t0"]); c["t0"] = _g1 + 0.15; c["t1"] = c["t0"] + dur
 if job.get("big") or job.get("icons") or job.get("cards") or job.get("end"):
     fx = f"{tmp}/efectos.mp4"
-    cfg = {"input": mont, "output": fx, "big": job.get("big", []), "icons": job.get("icons", []), "cards": job.get("cards", []), "end": job.get("end")}
+    cfg = {"input": mont, "output": fx, "big": job.get("big", []), "icons": job.get("icons", []), "cards": job.get("cards", []), "end": job.get("end"), "variante": VARIANTE}
     json.dump(cfg, open(f"{tmp}/pc.json", "w"))
     run([sys.executable, KIT + "/postcard.py", f"{tmp}/pc.json"])
 
@@ -183,12 +189,21 @@ for k, (a, b, txt) in enumerate(chunks):
                 partes.append(t)
         entrada = "{\\fad(60,0)}" if j == 0 else ""
         ev.append(f"Dialogue: 0,{ts(w0)},{ts(w1)},Cap,,0,0,0,,{entrada}" + " ".join(partes))
+for tx in job.get("textos", []):
+    pos = "{\\pos(%d,%d)}" % tuple(tx["pos"]) if tx.get("pos") else ""
+    an = "{\\fad(120,120)}" if tx.get("fade", True) else ""
+    ev.append(f"Dialogue: 2,{ts(tx['t0'])},{ts(tx['t1'])},{tx.get('estilo','Linea')},,0,0,0,,{pos}{an}{tx['texto']}")
 ESTILOS_V2 = """Style: Cap,Poppins,120,&H00FFFFFF,&H00FFFFFF,&H00000000,&H64000000,-1,0,0,0,100,100,0,0,1,10,3,2,70,70,520,1
 Style: Hook,Poppins,175,&H00FFFFFF,&H00FFFFFF,&H00000000,&H78000000,-1,0,0,0,100,100,0,0,1,14,4,8,60,60,230,1"""
 # v3: subtítulo más grueso con sombra; gancho blanco sobre caja rosada Petra (#FF5C93)
 ESTILOS_V3 = """Style: Cap,Poppins,128,&H00FFFFFF,&H00FFFFFF,&H00000000,&H96000000,-1,0,0,0,100,100,0,0,1,11,5,2,60,60,520,1
 Style: Hook,Poppins,150,&H00FFFFFF,&H00FFFFFF,&H00935CFF,&H00935CFF,-1,0,0,0,100,100,0,0,3,24,0,8,70,70,250,1
-Style: Tit,Poppins,80,&H00FFFFFF,&H00FFFFFF,&H00935CFF,&H00935CFF,-1,0,0,0,100,100,0,0,3,16,0,8,90,90,250,1"""
+Style: Tit,Poppins,80,&H00FFFFFF,&H00FFFFFF,&H00935CFF,&H00935CFF,-1,0,0,0,100,100,0,0,3,16,0,8,90,90,250,1
+Style: Pov,Poppins,90,&H0000E6FF,&H00FFFFFF,&H00000000,&H96000000,-1,0,0,0,100,100,0,0,1,8,3,8,70,70,200,1
+Style: Etq,Poppins,80,&H00FFFFFF,&H00FFFFFF,&H00000000,&H96000000,-1,0,0,0,100,100,0,0,1,9,3,5,50,50,0,1
+Style: Linea,Poppins,100,&H00FFFFFF,&H00FFFFFF,&H00000000,&H96000000,-1,0,0,0,100,100,0,0,1,9,4,5,70,70,0,1
+Style: Item,Poppins,96,&H00FFFFFF,&H00FFFFFF,&H00935CFF,&H00935CFF,-1,0,0,0,100,100,0,0,3,20,0,5,70,70,0,1
+Style: Hora,Poppins,112,&H0000E6FF,&H00FFFFFF,&H00000000,&H96000000,-1,0,0,0,100,100,0,0,1,8,3,5,70,70,0,1"""
 ass = f"{tmp}/subs.ass"
 open(ass, "w").write("""[Script Info]
 ScriptType: v4.00+
@@ -222,7 +237,7 @@ elif job.get("musica"):
     fc += f"[1:a]aresample=44100,afade=t=out:st={max(total - 1.2, 0)}:d=1.2,loudnorm=I=-14:TP=-1.5:LRA=7[a]"
 else:
     fc += "anullsrc=r=44100:cl=stereo[a]"
-if ESTILO == "v3" and "[a]" in fc and job.get("voz"):
+if ESTILO == "v3" and "[a]" in fc and (job.get("voz") or job.get("sfx")):
     # efectos: whoosh en cada corte y pop en cada ícono / cifra
     cortes, acc = [], 0.0
     for s_ in job["segmentos"][:-1]:
@@ -230,6 +245,8 @@ if ESTILO == "v3" and "[a]" in fc and job.get("voz"):
     pops = [x["t0"] for x in job.get("icons", [])] + [x["t0"] for x in job.get("big", [])] + [x["t0"] + 0.7 for x in job.get("big", [])] + [x["t0"] for x in job.get("cards", [])]
     if job.get("end"): pops.append(job["end"]["t0"])
     sfx = [(KIT + "/sfx/whoosh.wav", max(c - 0.22, 0), 0.35) for c in cortes] + [(KIT + "/sfx/pop.wav", p, 0.5) for p in pops]
+    if job.get("sfx"):
+        sfx = [(KIT + "/sfx/" + x["f"] + (".wav" if x["f"] in ("whoosh", "pop") else ".mp3"), x["t"], 10 ** (x.get("db", -18) / 20) * 4) for x in job["sfx"]]
     base = len(inputs) // 2 if "-stream_loop" not in inputs else (len(inputs) - 2) // 2
     n0 = sum(1 for x in inputs if x == "-i")
     for f_, _, _ in sfx:
