@@ -173,6 +173,119 @@ export async function ytAnalytics({ start_date, end_date, video_ids }) {
   return { por_video, paises, genero_edad };
 }
 
+// ---------- Retención (curva de audiencia) y fuentes de tráfico ----------
+// Duración ISO 8601 (PT1M5S) a segundos.
+function isoDurToSec(d) {
+  const m = /^P(?:(\d+)D)?T?(?:(\d+)H)?(?:(\d+)M)?(?:(\d+(?:\.\d+)?)S)?$/.exec(d || "");
+  if (!m) return null;
+  return (+(m[1] || 0)) * 86400 + (+(m[2] || 0)) * 3600 + (+(m[3] || 0)) * 60 + (+(m[4] || 0));
+}
+
+// Valor de la curva en el segundo t (interpolación lineal entre puntos de elapsedVideoTimeRatio).
+export function curveAt(curve, durSec, t, key) {
+  if (!curve.length || !durSec) return null;
+  const x = t / durSec;
+  if (x > 1) return null; // el video dura menos que t
+  const pts = curve.filter((p) => p[key] != null);
+  if (!pts.length) return null;
+  if (x <= pts[0].ratio) return pts[0][key];
+  for (let i = 1; i < pts.length; i++) {
+    const a = pts[i - 1], b = pts[i];
+    if (x <= b.ratio) return a[key] + ((b[key] - a[key]) * (x - a.ratio)) / (b.ratio - a.ratio);
+  }
+  return pts[pts.length - 1][key];
+}
+
+async function ytaReport(params) {
+  const url = new URL("https://youtubeanalytics.googleapis.com/v2/reports");
+  for (const [k, v] of Object.entries({ ids: "channel==MINE", ...params })) if (v) url.searchParams.set(k, v);
+  const r = await fetch(url, { headers: { authorization: `Bearer ${await accessToken()}` } });
+  const j = await r.json();
+  if (!r.ok) {
+    const msg = JSON.stringify(j.error ?? j);
+    if (r.status === 403 && /scope|insufficient/i.test(msg))
+      throw new Error(`Falta el permiso yt-analytics.readonly en la autorización de Google. Reautoriza en /oauth/google/start. Detalle: ${msg}`);
+    throw new Error(`YouTube Analytics: ${msg}`);
+  }
+  const cols = j.columnHeaders.map((c) => c.name);
+  return (j.rows ?? []).map((row) => Object.fromEntries(row.map((v, i) => [cols[i], v])));
+}
+
+const round = (v, n = 3) => (v == null ? null : Math.round(v * 10 ** n) / 10 ** n);
+
+// Retención por video. La API solo acepta UN video por consulta (filters=video==ID), así que se consulta uno por uno.
+// audienceWatchRatio: fracción de espectadores que siguen viendo en ese punto (en Shorts puede pasar de 1 por las repeticiones).
+// relativeRetentionPerformance: 0–1, comparado con videos de duración parecida en YouTube (0,5 = promedio).
+export async function ytRetention({ video_ids, start_date, end_date, segundos = [2, 3, 6], incluir_curva = true }) {
+  const v = await yt("videos", { query: { part: "contentDetails,snippet", id: video_ids.join(",") } });
+  const info = Object.fromEntries(
+    (v.items ?? []).map((x) => [x.id, { dur: isoDurToSec(x.contentDetails?.duration), publicado: x.snippet?.publishedAt, titulo: x.snippet?.title }]),
+  );
+  const hoy = new Date().toISOString().slice(0, 10);
+  const out = [];
+  for (const id of video_ids) {
+    const i = info[id];
+    if (!i) { out.push({ video_id: id, error: "Video no encontrado en el canal." }); continue; }
+    const desde = start_date || (i.publicado ? i.publicado.slice(0, 10) : "2025-01-01");
+    const hasta = end_date || hoy;
+    try {
+      const rows = await ytaReport({
+        startDate: desde,
+        endDate: hasta,
+        dimensions: "elapsedVideoTimeRatio",
+        metrics: "audienceWatchRatio,relativeRetentionPerformance",
+        filters: `video==${id}`,
+      });
+      const curva = rows.sort((a, b) => a.elapsedVideoTimeRatio - b.elapsedVideoTimeRatio).map((r) => ({
+        ratio: r.elapsedVideoTimeRatio,
+        audienceWatchRatio: r.audienceWatchRatio,
+        relativeRetentionPerformance: r.relativeRetentionPerformance,
+      }));
+      const en_segundos = Object.fromEntries(
+        segundos.map((t) => [`${t}s`, {
+          audienceWatchRatio: round(curveAt(curva, i.dur, t, "audienceWatchRatio")),
+          relativeRetentionPerformance: round(curveAt(curva, i.dur, t, "relativeRetentionPerformance")),
+        }]),
+      );
+      out.push({
+        video_id: id,
+        titulo: i.titulo,
+        duracion_s: i.dur,
+        desde,
+        hasta,
+        puntos: curva.length,
+        sin_dato: curva.length === 0 ? "YouTube aún no tiene curva de retención para este video (pocas vistas o muy reciente)." : undefined,
+        en_segundos,
+        curva: incluir_curva ? curva.map((p) => ({ ...p, segundo: i.dur ? round(p.ratio * i.dur, 1) : null })) : undefined,
+      });
+    } catch (e) {
+      out.push({ video_id: id, error: String(e.message || e) });
+    }
+  }
+  return out;
+}
+
+// Fuentes de tráfico (insightTrafficSourceType), separadas por tipo de contenido (SHORTS / VIDEO_ON_DEMAND / ...).
+// Sin video_ids: total del canal. Con video_ids: una consulta por video.
+export async function ytTrafficSources({ start_date, end_date, video_ids }) {
+  const base = {
+    startDate: start_date,
+    endDate: end_date,
+    dimensions: "insightTrafficSourceType,creatorContentType",
+    metrics: "views,estimatedMinutesWatched",
+    sort: "-views",
+  };
+  const shape = (rows) =>
+    rows.map((r) => ({ fuente: r.insightTrafficSourceType, tipo: r.creatorContentType, vistas: r.views, minutos: r.estimatedMinutesWatched }));
+  if (!video_ids?.length) return { canal: shape(await ytaReport(base)) };
+  const por_video = [];
+  for (const id of video_ids) {
+    try { por_video.push({ video_id: id, fuentes: shape(await ytaReport({ ...base, filters: `video==${id}` })) }); }
+    catch (e) { por_video.push({ video_id: id, error: String(e.message || e) }); }
+  }
+  return { por_video };
+}
+
 // ---------- Búsqueda (para el Buscador de palabras clave) ----------
 // Sugerencias de autocompletado de YouTube (lo que la gente escribe) + videos que hoy rankean para esa búsqueda.
 export async function ytSearchInsights({ q, region = "CO", lang = "es", max = 10 }) {

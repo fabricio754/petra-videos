@@ -2,7 +2,7 @@
 
 Servidor MCP remoto de Soy Petra para comentarios y métricas por APIs oficiales (sin navegador).
 
-- YouTube: listar/responder/publicar comentarios, videos recientes y YouTube Analytics.
+- YouTube: listar/responder/publicar comentarios, videos recientes, YouTube Analytics, retención (`youtube_retencion`: curva + valores en 2 s, 3 s y 6 s) y fuentes de tráfico (`youtube_fuentes_trafico`).
 - Facebook (Página) e Instagram (cuenta profesional): publicaciones recientes, listar/responder/publicar comentarios.
 
 ## Variables de entorno (Render)
