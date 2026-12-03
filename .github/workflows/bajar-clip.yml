@@ -6,8 +6,8 @@
 #   gh api -X POST repos/fabricio754/petra-videos/actions/workflows/bajar-clip.yml/dispatches \
 #     -f ref=main -f inputs[file_ids]="ID1 ID2"
 #   # esperar ~1 min, luego por cada ID:
-#   git fetch --depth 1 origin clip/ID && git archive FETCH_HEAD | tar -x -C /tmp/clip_ID
-#   cat /tmp/clip_ID/parte_* > clip.mov && sha256sum -c /tmp/clip_ID/sha256.txt
+#   mkdir -p /tmp/clip_ID && git fetch --depth 1 origin clip/ID && git archive FETCH_HEAD | tar -x -C /tmp/clip_ID
+#   cd /tmp/clip_ID && cat parte_* > clip && sha256sum -c sha256.txt && mv clip ID.mov
 name: Bajar clip de Drive
 
 on:
