@@ -1,0 +1,64 @@
+# Baja clips de Google Drive (compartidos con enlace) y los deja en una rama
+# clip/<FILE_ID>, partidos en trozos de 45 MB, para que los agentes en la nube
+# (que no pueden llegar a Drive) los bajen con git.
+#
+# Uso desde un agente:
+#   gh api -X POST repos/fabricio754/petra-videos/actions/workflows/bajar-clip.yml/dispatches \
+#     -f ref=main -f inputs[file_ids]="ID1 ID2"
+#   # esperar ~1 min, luego por cada ID:
+#   mkdir -p /tmp/clip_ID && git fetch --depth 1 origin clip/ID && git archive FETCH_HEAD | tar -x -C /tmp/clip_ID
+#   cd /tmp/clip_ID && cat parte_* > clip && sha256sum -c sha256.txt && mv clip ID.mov
+name: Bajar clip de Drive
+
+on:
+  workflow_dispatch:
+    inputs:
+      file_ids:
+        description: "IDs de archivos de Drive, separados por espacio"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: bajar-clip
+  cancel-in-progress: false
+
+jobs:
+  bajar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Bajar y publicar cada clip
+        env:
+          FILE_IDS: ${{ inputs.file_ids }}
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          git config --global user.name "petra-bajar-clip"
+          git config --global user.email "actions@users.noreply.github.com"
+          for id in $FILE_IDS; do
+            if ! [[ "$id" =~ ^[A-Za-z0-9_-]{10,100}$ ]]; then
+              echo "::error::ID inválido: $id"; exit 1
+            fi
+            work="$RUNNER_TEMP/$id"; mkdir -p "$work"; cd "$work"
+            curl -fsSL --retry 3 -o clip \
+              "https://drive.usercontent.google.com/download?id=${id}&export=download&confirm=t"
+            size=$(stat -c %s clip)
+            mime=$(file -b --mime-type clip)
+            echo "$id: $size bytes, $mime"
+            case "$mime" in video/*|application/octet-stream) ;; *)
+              echo "::error::$id no es un video ($mime). ¿Está compartido con enlace?"; exit 1;;
+            esac
+            split -b 45M -d -a 3 clip parte_
+            sha256sum clip > sha256.txt
+            rm clip
+            git init -q -b "clip/$id"
+            git add parte_* sha256.txt
+            git commit -qm "Clip $id ($size bytes)"
+            git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git" "clip/$id"
+            echo "OK clip/$id"
+            cd "$RUNNER_TEMP"
+          done
