@@ -10,7 +10,7 @@ import { z } from "zod";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import { initStore, tokenStatus } from "./store.js";
-import { googleAuthUrl, googleExchange, ytChannel, ytRecentVideos, ytListComments, ytReply, ytCommentOnVideo, ytAnalytics, ytSearchInsights } from "./google.js";
+import { googleAuthUrl, googleExchange, ytChannel, ytRecentVideos, ytListComments, ytReply, ytCommentOnVideo, ytAnalytics, ytSearchInsights, ytRetention, ytTrafficSources } from "./google.js";
 import { verVideo } from "./video.js";
 import { metaAuthUrl, metaExchange, metaRecentPosts, metaListComments, metaReply, metaCommentOnPost, metaMetrics } from "./meta.js";
 
@@ -163,6 +163,28 @@ function buildServer() {
     "Métricas de YouTube Analytics entre dos fechas (AAAA-MM-DD): por video (vistas, duración media, % visto, me gusta, comentarios, compartidos, suscriptores ganados), países y género/edad.",
     { desde: z.string(), hasta: z.string(), video_ids: z.array(z.string()).optional() },
     wrap(({ desde, hasta, video_ids }) => ytAnalytics({ start_date: desde, end_date: hasta, video_ids })),
+  );
+
+  s.tool(
+    "youtube_retencion",
+    "Retención de audiencia de YouTube por video (máx. 10): curva completa (elapsedVideoTimeRatio) con audienceWatchRatio (fracción que sigue viendo; en Shorts puede pasar de 1 por repeticiones) y relativeRetentionPerformance (0–1 frente a videos de duración parecida; 0,5 = promedio), y los valores en 2 s, 3 s y 6 s calculados con la duración del video. Fechas AAAA-MM-DD opcionales (por defecto: desde que se publicó hasta hoy). Si un video aún no tiene datos, lo dice en sin_dato.",
+    {
+      video_ids: z.array(z.string()).min(1).max(10),
+      desde: z.string().optional(),
+      hasta: z.string().optional(),
+      segundos: z.array(z.number().positive()).max(10).default([2, 3, 6]),
+      incluir_curva: z.boolean().default(true),
+    },
+    wrap(({ video_ids, desde, hasta, segundos, incluir_curva }) =>
+      ytRetention({ video_ids, start_date: desde, end_date: hasta, segundos, incluir_curva }),
+    ),
+  );
+
+  s.tool(
+    "youtube_fuentes_trafico",
+    "Fuentes de tráfico de YouTube (insightTrafficSourceType: SHORTS = feed de Shorts, YT_SEARCH, BROWSE, EXT_URL, etc.) con vistas y minutos, separadas por tipo de contenido (SHORTS / VIDEO_ON_DEMAND). Sin video_ids da el total del canal; con video_ids, una por video. Fechas AAAA-MM-DD.",
+    { desde: z.string(), hasta: z.string(), video_ids: z.array(z.string()).max(10).optional() },
+    wrap(({ desde, hasta, video_ids }) => ytTrafficSources({ start_date: desde, end_date: hasta, video_ids })),
   );
 
   s.tool(
