@@ -1,7 +1,7 @@
 // Guarda los tokens de cada red en Postgres (tabla propia de Soy Petra).
 import pg from "pg";
 
-const TABLE = "soy_petra_social_tokens";
+const TABLE = "social.soy_petra_social_tokens"; // esquema «social» de massi-db (antes public)
 let pool = null;
 const memory = new Map();
 
@@ -15,6 +15,7 @@ if (process.env.DATABASE_URL) {
 
 export async function initStore() {
   if (!pool) return;
+  await pool.query("CREATE SCHEMA IF NOT EXISTS social");
   await pool.query(`CREATE TABLE IF NOT EXISTS ${TABLE} (
     provider TEXT PRIMARY KEY,
     data JSONB NOT NULL,
