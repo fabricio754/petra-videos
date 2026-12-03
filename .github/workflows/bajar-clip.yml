@@ -11,8 +11,6 @@
 name: Bajar clip de Drive
 
 on:
-  push:
-    branches: [claude/project-thread-3mhu64]
   workflow_dispatch:
     inputs:
       file_ids:
@@ -34,7 +32,7 @@ jobs:
     steps:
       - name: Bajar y publicar cada clip
         env:
-          FILE_IDS: ${{ inputs.file_ids || '1sXIxGk2U6aoW3XWx5V_-ZtV8Biu003l0' }}
+          FILE_IDS: ${{ inputs.file_ids }}
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
         run: |
