@@ -1,0 +1,22 @@
+{
+ "segmentos": [
+  {"clip": "C02.mov", "inicio": 0.0, "dur": 4.8},
+  {"clip": "C34.mov", "inicio": 5.0, "dur": 3.0},
+  {"clip": "C49.mov", "inicio": 2.0, "dur": 2.3}
+ ],
+ "gancho": {"texto": "Lo mejor de ganar dinero\\Ndesde casa no fue la plata…", "t1": 4.8},
+ "subs_fin": 7.8,
+ "big": [], "icons": [], "cards": [],
+ "end": {"t0": 7.8, "title": "Comenta QUIERO", "sub": "y te explico"},
+ "musica": "kit/musica/emotiva/emotiva-2-acustico-cello.mp3",
+ "textos": [
+  {"t0": 4.9, "t1": 7.8, "estilo": "Linea", "pos": [540, 1150], "texto": "Mamás Petra que ganan\\Nsin dejar a sus bebés"}
+ ],
+ "sfx": [
+  {"f": "pop-1", "t": 0.05, "db": -19},
+  {"f": "whoosh-2", "t": 4.6, "db": -19},
+  {"f": "pop-3", "t": 4.9, "db": -20},
+  {"f": "sello-petra-1", "t": 7.8, "db": -18}
+ ],
+ "salida": "mejor-no-fue-la-plata.mp4"
+}
