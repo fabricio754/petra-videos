@@ -22,7 +22,8 @@ El script hace esto:
 2. Aplica los efectos Postcard (`postcard.py`):
    - cifras gigantes detrás de Del Mar (`big`);
    - íconos rosados con palabras clave (`icons`);
-   - tarjeta final tipo notificación (`end`).
+   - tarjeta final tipo notificación (`end`);
+   - número de WhatsApp 318 141 9767 **siempre** en pantalla los últimos 2 s, aunque el guion no traiga `end`.
 3. Pone subtítulos: gancho grande arriba y frases de máximo 3 palabras abajo. En los tramos de `ocultar` quita la cifra, porque ya se ve grande.
 4. Mezcla la voz con la música (que baja sola cuando hay voz) y normaliza a -14 LUFS.
 
@@ -43,6 +44,6 @@ rsvg-convert -w 300 -h 300 x.svg -o petra-videos/kit/icons/NOMBRE.png
 ## Reglas que el Editor revisa antes de publicar
 
 - Nunca la cara del bebé.
-- Solo se dice «$50.000 por visita» y «$100.000 por conjunto activado».
+- Cifras que se pueden decir: $50.000 por visita (la principal), $50.000 por video de zonas comunes, $20.000/mes por libro o cartelera de se vende/se arrienda y $20.000 por referir una mamá Agente Petra.
 - Música solo con licencia (Pixabay).
 - La creadora es «Del Mar».
