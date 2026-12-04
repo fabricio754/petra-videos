@@ -13,6 +13,16 @@ Servidor MCP remoto de Soy Petra para comentarios y métricas por APIs oficiales
 - `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` — cliente OAuth de Google Cloud (YouTube Data API v3 + YouTube Analytics API)
 - `META_APP_ID`, `META_APP_SECRET` — app de Meta con Facebook Login; `META_PAGE_ID` opcional (ID de la Página de Soy Petra)
 
+### Google Ads (solo YouTube)
+- Acceso: en Google Cloud, habilitar «Google Ads API» y pedir nivel Explorer en Google Ads API › Overview. Ya no hace falta token de desarrollador (`GOOGLE_ADS_DEVELOPER_TOKEN` es opcional y Google lo ignora).
+- `GOOGLE_ADS_LOGIN_CUSTOMER_ID` — id de la cuenta administradora (MCC) INM, 1187727384
+- `GADS_CUSTOMER_ID_INM` — cuenta de Petra Inmobiliaria (por defecto 6828928298); `GADS_CUSTOMER_ID` para Soy Petra
+- `GADS_TOPE_DIARIO_COP` — tope de seguridad por campaña y día (por defecto 50000)
+- `GADS_API_VERSION` — por defecto `v26`
+- Autorizar una vez: `/oauth/gads/start?key=SETUP_KEY&marca=inm` (permiso `adwords`, token `inm:gads`)
+- En el código: todo se crea PAUSADO; activar exige la orden de Fabricio con «activar»; ningún presupuesto pasa el tope.
+
 Redirect URIs a registrar:
 - Google: `${BASE_URL}/oauth/google/callback`
 - Meta: `${BASE_URL}/oauth/meta/callback`
+- Google Ads: `${BASE_URL}/oauth/gads/callback`

@@ -14,6 +14,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import { initStore, tokenStatus } from "./store.js";
 import { conMarca, marca, MARCAS } from "./marca.js";
+import { gadsAuthUrl, gadsExchange, gadsCuenta, gadsReporte, gadsGastoHoy, gadsConsulta, gadsBuscarUbicacion, gadsCrearYoutube, gadsCambiarEstado, gadsCambiarPresupuesto } from "./googleads.js";
 import { googleAuthUrl, googleExchange, ytChannel, ytRecentVideos, ytListComments, ytReply, ytCommentOnVideo, ytAnalytics, ytSearchInsights, ytRetention, ytTrafficSources } from "./google.js";
 import { verVideo } from "./video.js";
 import { initClics, rutaClic, contarClics } from "./clics.js";
@@ -62,7 +63,7 @@ app.get("/", async (req, res) => {
 <ul><li>Lee y responde los comentarios que reciben sus propios videos.</li>
 <li>Consulta las métricas de sus propios videos (vistas, me gusta, comentarios, compartidos, tiempo de reproducción) para decidir qué contenido publicar.</li></ul>
 <p>También la usa <b>Petra Inmobiliaria</b>, de la misma empresa, para sus propias cuentas, con permisos y datos separados.</p>
-<p>Solo se conectan cuentas que pertenecen a Soy Petra o a Petra Inmobiliaria. No se publica contenido en cuentas de terceros, no se venden datos y no se usan para publicidad.</p>
+<p>Solo se conectan cuentas que pertenecen a Soy Petra o a Petra Inmobiliaria. No se publica contenido en cuentas de terceros y no se venden datos. Con Google Ads, cada marca administra solo sus propias campañas de anuncios.</p>
 <p><b>Conexiones activas:</b> ${Object.entries(await tokenStatus().catch(() => ({}))).map(([k, v]) => `${k}: ${v?.conectado ? "conectado" : "pendiente"}`).join(" · ")}</p>
 ${FOOT}`));
 });
@@ -135,6 +136,26 @@ app.get("/oauth/meta/callback", async (req, res) => {
     res.send(page("Facebook e Instagram conectados ✅", `<p>Marca: <b>${MARCAS[m].nombre}</b><br>Página: <b>${r.page}</b><br>Instagram: <b>${r.instagram ?? "no vinculado"}</b>. Ya puedes cerrar esta pestaña.</p>`));
   } catch (e) {
     res.status(400).send(page("No se pudo conectar Facebook/Instagram", `<pre>${String(e.message).slice(0, 800)}</pre>`));
+  }
+});
+
+app.get("/oauth/gads/start", (req, res) => {
+  if (!SETUP_KEY || req.query.key !== SETUP_KEY) return res.status(403).send(page("Sin permiso", "<p>Falta la clave de configuración.</p>"));
+  const m = marcaDe(req);
+  if (!m) return res.status(400).send(page("Marca desconocida", "<p>Usa marca=sp o marca=inm.</p>"));
+  res.redirect(gadsAuthUrl(`${BASE_URL}/oauth/gads/callback`, newState("gads", m)));
+});
+app.get("/oauth/gads/callback", async (req, res) => {
+  try {
+    const m = checkState(req.query.state, "gads");
+    if (!m) throw new Error("La solicitud venció. Vuelve a empezar.");
+    const c = await conMarca(m, async () => {
+      await gadsExchange(req.query.code, `${BASE_URL}/oauth/gads/callback`);
+      return gadsCuenta().catch((e) => ({ nombre: `(autorizado; la cuenta aún no responde: ${e.message.slice(0, 300)})` }));
+    });
+    res.send(page("Google Ads conectado ✅", `<p>Marca: <b>${MARCAS[m].nombre}</b><br>Cuenta: <b>${c.nombre ?? ""}</b> ${c.id ?? ""}. Ya puedes cerrar esta pestaña.</p>`));
+  } catch (e) {
+    res.status(400).send(page("No se pudo conectar Google Ads", `<pre>${String(e.message).slice(0, 800)}</pre>`));
   }
 });
 
@@ -256,6 +277,48 @@ function buildServer() {
     wrap(({ dias }) => contarClics(marca().id, dias)),
   );
   // Ver videos ajenos (Cazador, Desarmador)
+
+  // Google Ads (solo YouTube). Todo nace pausado; activar exige la orden «activar» de Fabricio.
+  s.tool("gads_cuenta", `Cuenta de Google Ads de ${M}: nombre, moneda, zona horaria y tope diario de seguridad.`, {}, wrap(() => gadsCuenta()));
+  s.tool(
+    "gads_reporte",
+    "Métricas de Google Ads (YouTube) entre dos fechas (AAAA-MM-DD) por campaña, grupo o anuncio: impresiones, clics, gasto en COP, conversiones, CTR y CPC.",
+    { desde: z.string(), hasta: z.string(), nivel: z.enum(["campana", "grupo", "anuncio"]).default("campana"), por_dia: z.boolean().default(false) },
+    wrap((a) => gadsReporte(a)),
+  );
+  s.tool("gads_gasto_hoy", "Freno de seguridad: gasto de hoy por campaña frente a su presupuesto diario y al tope. Marca ALERTA si se pasa.", {}, wrap(() => gadsGastoHoy()));
+  s.tool("gads_consulta", "Consulta GAQL libre de solo lectura (SELECT ...) sobre la cuenta de Google Ads.", { query: z.string().min(10) }, wrap(({ query }) => gadsConsulta(query)));
+  s.tool("gads_buscar_ubicacion", "Busca el id de una ciudad o zona de Colombia para usar en «ubicaciones».", { nombre: z.string().min(2) }, wrap(({ nombre }) => gadsBuscarUbicacion(nombre)));
+  s.tool(
+    "gads_crear_youtube",
+    "Crea una campaña de YouTube (Shorts, in-feed e in-stream; tipo Demand Gen) PAUSADA con un video ya subido al canal: id del video, logo cuadrado (URL), títulos (≤40), títulos largos (≤90), descripciones (≤90). Usa solo_validar=true para revisar sin crear.",
+    {
+      nombre: z.string().min(3),
+      presupuesto_diario_cop: z.number().int().positive(),
+      url_final: z.string().url(),
+      youtube_video_id: z.string().min(5),
+      logo_url: z.string().url(),
+      nombre_negocio: z.string().min(2).max(25),
+      titulos: z.array(z.string()).min(1).max(5),
+      titulos_largos: z.array(z.string()).min(1).max(5),
+      descripciones: z.array(z.string()).min(1).max(5),
+      ubicaciones: z.array(z.string()).optional(),
+      solo_validar: z.boolean().default(false),
+    },
+    wrap((a) => gadsCrearYoutube(a)),
+  );
+  s.tool(
+    "gads_cambiar_estado",
+    "Pausa (PAUSED) o activa (ENABLED) una campaña. Pausar siempre se puede. Activar exige copiar en orden_fabricio el mensaje de Fabricio con la palabra «activar».",
+    { campana_id: z.string(), estado: z.enum(["PAUSED", "ENABLED"]), orden_fabricio: z.string().optional() },
+    wrap((a) => gadsCambiarEstado(a)),
+  );
+  s.tool(
+    "gads_cambiar_presupuesto",
+    "Cambia el presupuesto diario (COP) de una campaña, sin pasar el tope de seguridad.",
+    { campana_id: z.string(), presupuesto_diario_cop: z.number().int().positive() },
+    wrap((a) => gadsCambiarPresupuesto(a)),
+  );
   s.tool(
     "ver_video",
     "Para el Cazador y el Desarmador: baja un video público de TikTok, Instagram (Reel) o YouTube (Short) y devuelve sus cuadros como imágenes (denso en el gancho 0–3 s y luego a lo largo de todo el video), la transcripción del audio con tiempos, el texto de la publicación y sus números. Tú miras los cuadros y describes el gancho visual, las tomas y el texto en pantalla. Nada se guarda.",

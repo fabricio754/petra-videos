@@ -67,7 +67,7 @@ export async function getToken(provider) {
 
 export async function tokenStatus() {
   const out = {};
-  for (const p of ["google", "meta"]) {
+  for (const p of ["google", "meta", "gads"]) {
     const t = await getToken(p);
     out[p] = t ? { conectado: true, desde: t.saved_at ?? null } : { conectado: false };
   }
