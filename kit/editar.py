@@ -22,6 +22,9 @@ El trabajo (ver ejemplo_trabajo.json) trae:
               (caja rosada) hasta la tarjeta final, para que quien llega a mitad del video sepa de qué
               se trata y no se vaya entre el segundo 3 y el 6. Se oculta en los tramos de cifra (big).
               Clave opcional "titulo" para cambiar ese texto. Se pueden juntar: "v5a+v6a".
+              "v8a" = subtítulo de una palabra: una sola palabra a la vez, grande (150), amarilla con
+              borde negro, abajo-centro, con golpe de escala al entrar (Radar 2026-12-04). Reemplaza los
+              subtítulos de 3 palabras; no toca gancho, título, cifras ni cierre. Combinable: "v5a+v6a+v8a".
               "v7a" = cierre «QUIERO grande» (solo si end.title dice «Comenta»): palabra gigante detrás
               de Del Mar + caja de comentario que la escribe y toca enviar (ver postcard.py).
   textos      (opcional) [{t0, t1, texto, estilo: Linea|Item|Pov|Etq|Hora, pos:[x,y], fade}] textos libres
@@ -166,6 +169,18 @@ for i, w in enumerate(words):
     corte = nxt is None or nxt["start"] - w["end"] > 0.4
     if len(cur) >= 3 or w["text"].strip()[-1] in ".,?:!" or len(txt) > 16 or corte:
         chunk_words.append(cur); cur = []
+if "v8a" in VARIANTES:
+    # v8a · Subtítulo de una palabra: una sola palabra a la vez, grande, amarilla con borde negro, abajo-centro
+    # (patrón de edición del Radar 2026-12-04). Reemplaza los subtítulos de 3 palabras.
+    sw = [w for w in words if not (hook and w["start"] < hook["t1"]) and w["start"] < fin]
+    for k, w in enumerate(sw):
+        a = w["start"]
+        nxt = sw[k + 1]["start"] if k + 1 < len(sw) else w["end"] + 0.3
+        b = min(max(w["end"], min(nxt, w["end"] + 0.35)), fin)
+        if b - a < 0.12: b = a + 0.12
+        pop = "{\\fscx80\\fscy80\\t(0,70,\\fscx108\\fscy108)\\t(70,140,\\fscx100\\fscy100)}"
+        ev.append(f"Dialogue: 0,{ts(a)},{ts(b)},Uno,,0,0,0,,{pop}{w['text'].strip()}")
+    chunks = []
 for k, (a, b, txt) in enumerate(chunks):
     nxt = chunks[k + 1][0] if k + 1 < len(chunks) else b + 0.3
     b = max(b, min(nxt, b + 0.25))
@@ -199,6 +214,7 @@ Style: Hook,Poppins,175,&H00FFFFFF,&H00FFFFFF,&H00000000,&H78000000,-1,0,0,0,100
 # v3: subtítulo más grueso con sombra; gancho blanco sobre caja rosada Petra (#FF5C93)
 ESTILOS_V3 = """Style: Cap,Poppins,128,&H00FFFFFF,&H00FFFFFF,&H00000000,&H96000000,-1,0,0,0,100,100,0,0,1,11,5,2,60,60,520,1
 Style: Hook,Poppins,150,&H00FFFFFF,&H00FFFFFF,&H00935CFF,&H00935CFF,-1,0,0,0,100,100,0,0,3,24,0,8,70,70,250,1
+Style: Uno,Poppins,150,&H0000E6FF,&H00FFFFFF,&H00000000,&H96000000,-1,0,0,0,100,100,0,0,1,12,5,2,60,60,520,1
 Style: Tit,Poppins,80,&H00FFFFFF,&H00FFFFFF,&H00935CFF,&H00935CFF,-1,0,0,0,100,100,0,0,3,16,0,8,90,90,250,1
 Style: Pov,Poppins,90,&H0000E6FF,&H00FFFFFF,&H00000000,&H96000000,-1,0,0,0,100,100,0,0,1,8,3,8,70,70,200,1
 Style: Etq,Poppins,80,&H00FFFFFF,&H00FFFFFF,&H00000000,&H96000000,-1,0,0,0,100,100,0,0,1,9,3,5,50,50,0,1
