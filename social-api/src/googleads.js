@@ -76,15 +76,17 @@ async function accessToken() {
   return j.access_token;
 }
 
-async function gads(path, body) {
-  const token = process.env.GOOGLE_ADS_DEVELOPER_TOKEN;
-  if (!token) throw new Error("Falta GOOGLE_ADS_DEVELOPER_TOKEN en el servidor.");
-  const headers = {
-    authorization: `Bearer ${await accessToken()}`,
-    "developer-token": token,
-    "content-type": "application/json",
-  };
+// Desde 2026 Google ya no pide token de desarrollador: el acceso se da en Google Cloud
+// (Google Ads API › Overview, nivel Explorer). Si existe GOOGLE_ADS_DEVELOPER_TOKEN se envía igual.
+async function cabeceras() {
+  const headers = { authorization: `Bearer ${await accessToken()}`, "content-type": "application/json" };
+  if (process.env.GOOGLE_ADS_DEVELOPER_TOKEN) headers["developer-token"] = process.env.GOOGLE_ADS_DEVELOPER_TOKEN;
   if (process.env.GOOGLE_ADS_LOGIN_CUSTOMER_ID) headers["login-customer-id"] = process.env.GOOGLE_ADS_LOGIN_CUSTOMER_ID.replace(/-/g, "");
+  return headers;
+}
+
+async function gads(path, body) {
+  const headers = await cabeceras();
   const r = await fetch(`${API}/customers/${cuenta()}/${path}`, { method: "POST", headers, body: JSON.stringify(body) });
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(`Google Ads ${path}: ${resumirError(j)}`);
@@ -209,9 +211,7 @@ function criteriosCampana(campaign, ubicaciones) {
 
 // Busca ubicaciones (ciudades, barrios) para usar en «ubicaciones».
 export async function gadsBuscarUbicacion(nombre) {
-  const token = process.env.GOOGLE_ADS_DEVELOPER_TOKEN;
-  const headers = { authorization: `Bearer ${await accessToken()}`, "developer-token": token, "content-type": "application/json" };
-  if (process.env.GOOGLE_ADS_LOGIN_CUSTOMER_ID) headers["login-customer-id"] = process.env.GOOGLE_ADS_LOGIN_CUSTOMER_ID.replace(/-/g, "");
+  const headers = await cabeceras();
   const r = await fetch(`${API}/geoTargetConstants:suggest`, {
     method: "POST",
     headers,
