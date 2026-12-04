@@ -14,7 +14,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import { initStore, tokenStatus } from "./store.js";
 import { conMarca, marca, MARCAS } from "./marca.js";
-import { gadsAuthUrl, gadsExchange, gadsCuenta, gadsReporte, gadsGastoHoy, gadsConsulta, gadsBuscarUbicacion, gadsCrearBusqueda, gadsCrearYoutube, gadsCambiarEstado, gadsCambiarPresupuesto } from "./googleads.js";
+import { gadsAuthUrl, gadsExchange, gadsCuenta, gadsReporte, gadsGastoHoy, gadsConsulta, gadsBuscarUbicacion, gadsCrearYoutube, gadsCambiarEstado, gadsCambiarPresupuesto } from "./googleads.js";
 import { googleAuthUrl, googleExchange, ytChannel, ytRecentVideos, ytListComments, ytReply, ytCommentOnVideo, ytAnalytics, ytSearchInsights, ytRetention, ytTrafficSources } from "./google.js";
 import { verVideo } from "./video.js";
 import { initClics, rutaClic, contarClics } from "./clics.js";
@@ -278,36 +278,17 @@ function buildServer() {
   );
   // Ver videos ajenos (Cazador, Desarmador)
 
-  // Google Ads (Búsqueda, YouTube). Todo nace pausado; activar exige la orden «activar» de Fabricio.
+  // Google Ads (solo YouTube). Todo nace pausado; activar exige la orden «activar» de Fabricio.
   s.tool("gads_cuenta", `Cuenta de Google Ads de ${M}: nombre, moneda, zona horaria y tope diario de seguridad.`, {}, wrap(() => gadsCuenta()));
   s.tool(
     "gads_reporte",
-    "Métricas de Google Ads entre dos fechas (AAAA-MM-DD) por campaña, grupo, anuncio, palabra clave o búsqueda real de la gente: impresiones, clics, gasto en COP, conversiones, CTR y CPC.",
-    { desde: z.string(), hasta: z.string(), nivel: z.enum(["campana", "grupo", "anuncio", "palabra", "busqueda"]).default("campana"), por_dia: z.boolean().default(false) },
+    "Métricas de Google Ads (YouTube) entre dos fechas (AAAA-MM-DD) por campaña, grupo o anuncio: impresiones, clics, gasto en COP, conversiones, CTR y CPC.",
+    { desde: z.string(), hasta: z.string(), nivel: z.enum(["campana", "grupo", "anuncio"]).default("campana"), por_dia: z.boolean().default(false) },
     wrap((a) => gadsReporte(a)),
   );
   s.tool("gads_gasto_hoy", "Freno de seguridad: gasto de hoy por campaña frente a su presupuesto diario y al tope. Marca ALERTA si se pasa.", {}, wrap(() => gadsGastoHoy()));
   s.tool("gads_consulta", "Consulta GAQL libre de solo lectura (SELECT ...) sobre la cuenta de Google Ads.", { query: z.string().min(10) }, wrap(({ query }) => gadsConsulta(query)));
   s.tool("gads_buscar_ubicacion", "Busca el id de una ciudad o zona de Colombia para usar en «ubicaciones».", { nombre: z.string().min(2) }, wrap(({ nombre }) => gadsBuscarUbicacion(nombre)));
-  s.tool(
-    "gads_crear_busqueda",
-    "Crea una campaña de Búsqueda de Google (anuncio de texto) PAUSADA: presupuesto diario en COP, palabras clave, 3–15 títulos (≤30), 2–4 descripciones (≤90), URL final. Usa solo_validar=true para revisar sin crear.",
-    {
-      nombre: z.string().min(3),
-      presupuesto_diario_cop: z.number().int().positive(),
-      url_final: z.string().url(),
-      palabras_clave: z.array(z.string().min(2)).min(1).max(50),
-      concordancia: z.enum(["EXACT", "PHRASE", "BROAD"]).default("PHRASE"),
-      palabras_negativas: z.array(z.string()).max(50).optional(),
-      titulos: z.array(z.string()).min(3).max(15),
-      descripciones: z.array(z.string()).min(2).max(4),
-      ruta1: z.string().max(15).optional(),
-      ruta2: z.string().max(15).optional(),
-      ubicaciones: z.array(z.string()).optional(),
-      solo_validar: z.boolean().default(false),
-    },
-    wrap((a) => gadsCrearBusqueda(a)),
-  );
   s.tool(
     "gads_crear_youtube",
     "Crea una campaña de YouTube (Shorts, in-feed e in-stream; tipo Demand Gen) PAUSADA con un video ya subido al canal: id del video, logo cuadrado (URL), títulos (≤40), títulos largos (≤90), descripciones (≤90). Usa solo_validar=true para revisar sin crear.",

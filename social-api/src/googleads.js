@@ -1,4 +1,4 @@
-// Google Ads (Búsqueda, Display y YouTube) por la API oficial de Google Ads (REST).
+// Google Ads solo para YouTube (videos) por la API oficial de Google Ads (REST).
 // Muralla: cada marca usa su propio token («gads» / «inm:gads») y su propia cuenta de anuncios.
 // Seguridad: todo lo que se crea nace PAUSADO; activar exige la orden escrita de Fabricio («activar»);
 // ningún presupuesto diario puede pasar el tope GADS_TOPE_DIARIO_COP.
@@ -140,8 +140,6 @@ const NIVELES = {
   campana: { from: "campaign", campos: "campaign.id, campaign.name, campaign.status, campaign.advertising_channel_type" },
   grupo: { from: "ad_group", campos: "campaign.name, ad_group.id, ad_group.name, ad_group.status" },
   anuncio: { from: "ad_group_ad", campos: "campaign.name, ad_group.name, ad_group_ad.ad.id, ad_group_ad.ad.type, ad_group_ad.status, ad_group_ad.policy_summary.approval_status" },
-  palabra: { from: "keyword_view", campos: "campaign.name, ad_group.name, ad_group_criterion.keyword.text, ad_group_criterion.keyword.match_type, ad_group_criterion.status" },
-  busqueda: { from: "search_term_view", campos: "campaign.name, ad_group.name, search_term_view.search_term" },
 };
 const METRICAS = "metrics.impressions, metrics.clicks, metrics.cost_micros, metrics.conversions, metrics.ctr, metrics.average_cpc";
 
@@ -158,13 +156,10 @@ export async function gadsReporte({ desde, hasta, nivel = "campana", por_dia = f
       campana_id: f.campaign?.id,
       campana: f.campaign?.name,
       tipo: f.campaign?.advertisingChannelType,
-      estado: f.campaign?.status ?? f.adGroup?.status ?? f.adGroupAd?.status ?? f.adGroupCriterion?.status,
+      estado: f.campaign?.status ?? f.adGroup?.status ?? f.adGroupAd?.status,
       grupo: f.adGroup?.name,
       anuncio_id: f.adGroupAd?.ad?.id,
       aprobacion: f.adGroupAd?.policySummary?.approvalStatus,
-      palabra: f.adGroupCriterion?.keyword?.text,
-      concordancia: f.adGroupCriterion?.keyword?.matchType,
-      busqueda: f.searchTermView?.searchTerm,
       impresiones: Number(m.impressions ?? 0),
       clics: Number(m.clicks ?? 0),
       gasto_cop: cop(m.costMicros ?? 0),
@@ -230,57 +225,6 @@ export async function gadsBuscarUbicacion(nombre) {
     tipo: s.geoTargetConstant?.targetType,
     alcance: s.reach,
   }));
-}
-
-export async function gadsCrearBusqueda(a) {
-  revisarTope(a.presupuesto_diario_cop);
-  const cid = cuenta();
-  const budget = `customers/${cid}/campaignBudgets/-1`;
-  const campaign = `customers/${cid}/campaigns/-2`;
-  const adGroup = `customers/${cid}/adGroups/-3`;
-  const ops = [
-    { campaignBudgetOperation: { create: { resourceName: budget, name: `${a.nombre} · presupuesto ${Date.now()}`, amountMicros: String(a.presupuesto_diario_cop * MICROS), deliveryMethod: "STANDARD", explicitlyShared: false } } },
-    {
-      campaignOperation: {
-        create: {
-          resourceName: campaign,
-          name: a.nombre,
-          status: "PAUSED",
-          advertisingChannelType: "SEARCH",
-          campaignBudget: budget,
-          targetSpend: {}, // Maximizar clics
-          networkSettings: { targetGoogleSearch: true, targetSearchNetwork: false, targetContentNetwork: false, targetPartnerSearchNetwork: false },
-          containsEuPoliticalAdvertising: "DOES_NOT_CONTAIN_EU_POLITICAL_ADVERTISING",
-        },
-      },
-    },
-    ...criteriosCampana(campaign, a.ubicaciones),
-    { adGroupOperation: { create: { resourceName: adGroup, campaign, name: `${a.nombre} · grupo`, status: "ENABLED", type: "SEARCH_STANDARD" } } },
-    ...a.palabras_clave.map((k) => ({
-      adGroupCriterionOperation: { create: { adGroup, status: "ENABLED", keyword: { text: k, matchType: a.concordancia ?? "PHRASE" } } },
-    })),
-    ...(a.palabras_negativas ?? []).map((k) => ({
-      campaignCriterionOperation: { create: { campaign, negative: true, keyword: { text: k, matchType: "BROAD" } } },
-    })),
-    {
-      adGroupAdOperation: {
-        create: {
-          adGroup,
-          status: "ENABLED",
-          ad: {
-            finalUrls: [a.url_final],
-            responsiveSearchAd: {
-              headlines: a.titulos.map((t) => texto(t, 30, "Título")),
-              descriptions: a.descripciones.map((t) => texto(t, 90, "Descripción")),
-              ...(a.ruta1 ? { path1: a.ruta1 } : {}),
-              ...(a.ruta2 ? { path2: a.ruta2 } : {}),
-            },
-          },
-        },
-      },
-    },
-  ];
-  return mutar(ops, a.solo_validar, "Búsqueda");
 }
 
 async function subirImagen(url) {
