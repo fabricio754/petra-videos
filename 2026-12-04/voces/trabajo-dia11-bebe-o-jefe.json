@@ -1,0 +1,78 @@
+{
+ "segmentos": [
+  {
+   "clip": "./C19.mov",
+   "inicio": 0.0,
+   "dur": 3.2
+  },
+  {
+   "clip": "./C19.mov",
+   "inicio": 3.6,
+   "dur": 4.2
+  },
+  {
+   "clip": "./C19.mov",
+   "inicio": 8.1,
+   "dur": 4.1
+  },
+  {
+   "clip": "./C48.mov",
+   "inicio": 0.4,
+   "dur": 2.5
+  }
+ ],
+ "voz": "./dia11.mp3",
+ "palabras": "./dia11-bebe-o-jefe.json",
+ "gancho": {
+  "texto": "{\\an8\\pos(540,150)\\fs118}Día 11 · Mi bebé o mi jefe",
+  "t1": 3.2
+ },
+ "variante": "v5a+v6a",
+ "titulo": "Día 11 · Mi bebé o mi jefe",
+ "subs_fin": 11.5,
+ "big": [],
+ "icons": [],
+ "cards": [],
+ "end": {
+  "t0": 11.5,
+  "title": "Toca el enlace",
+  "sub": "de mi perfil"
+ },
+ "musica": "/root/petra-videos/kit/musica/emotiva/emotiva-1-piano-cuerdas.mp3",
+ "vol_musica": 0.2,
+ "textos": [
+  {
+   "t0": 0,
+   "t1": 3.2,
+   "estilo": "Linea",
+   "pos": [
+    540,
+    1150
+   ],
+   "texto": "trabajo desde casa en Colombia"
+  }
+ ],
+ "sfx": [
+  {
+   "f": "pop-1",
+   "t": 0.05,
+   "db": -19
+  },
+  {
+   "f": "tecleo-2",
+   "t": 3.3,
+   "db": -22
+  },
+  {
+   "f": "whoosh-3",
+   "t": 7.3,
+   "db": -19
+  },
+  {
+   "f": "ding-1",
+   "t": 11.5,
+   "db": -18
+  }
+ ],
+ "salida": "./out/dia11-bebe-o-jefe.mp4"
+}
