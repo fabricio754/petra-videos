@@ -1,0 +1,218 @@
+[
+{
+"text": "Mi",
+"type": "word",
+"start": 0.0,
+"end": 0.12
+},
+{
+"text": "conjunto",
+"type": "word",
+"start": 0.16,
+"end": 0.78
+},
+{
+"text": "es",
+"type": "word",
+"start": 0.88,
+"end": 1.12
+},
+{
+"text": "mi",
+"type": "word",
+"start": 1.2,
+"end": 1.3
+},
+{
+"text": "oficina.",
+"type": "word",
+"start": 1.32,
+"end": 1.92
+},
+{
+"text": "Mi",
+"type": "word",
+"start": 2.4,
+"end": 2.48
+},
+{
+"text": "trabajo",
+"type": "word",
+"start": 2.52,
+"end": 2.96
+},
+{
+"text": "desde",
+"type": "word",
+"start": 3.04,
+"end": 3.2
+},
+{
+"text": "casa",
+"type": "word",
+"start": 3.36,
+"end": 3.6
+},
+{
+"text": "en",
+"type": "word",
+"start": 3.64,
+"end": 3.68
+},
+{
+"text": "Colombia:",
+"type": "word",
+"start": 3.76,
+"end": 4.64
+},
+{
+"text": "$50.000",
+"type": "word",
+"start": 4.72,
+"end": 5.36
+},
+{
+"text": "pesos",
+"type": "word",
+"start": 5.52,
+"end": 5.84
+},
+{
+"text": "por",
+"type": "word",
+"start": 5.92,
+"end": 6.0
+},
+{
+"text": "visita,",
+"type": "word",
+"start": 6.08,
+"end": 6.8
+},
+{
+"text": "sin",
+"type": "word",
+"start": 6.88,
+"end": 6.96
+},
+{
+"text": "salir",
+"type": "word",
+"start": 7.04,
+"end": 7.28
+},
+{
+"text": "de",
+"type": "word",
+"start": 7.36,
+"end": 7.4
+},
+{
+"text": "aquí",
+"type": "word",
+"start": 7.44,
+"end": 7.76
+},
+{
+"text": "y",
+"type": "word",
+"start": 7.92,
+"end": 8.0
+},
+{
+"text": "con",
+"type": "word",
+"start": 8.08,
+"end": 8.16
+},
+{
+"text": "mi",
+"type": "word",
+"start": 8.24,
+"end": 8.32
+},
+{
+"text": "bebé.",
+"type": "word",
+"start": 8.44,
+"end": 8.72
+},
+{
+"text": "Cómo",
+"type": "word",
+"start": 9.12,
+"end": 9.36
+},
+{
+"text": "lo",
+"type": "word",
+"start": 9.44,
+"end": 9.52
+},
+{
+"text": "hago,",
+"type": "word",
+"start": 9.6,
+"end": 10.08
+},
+{
+"text": "no",
+"type": "word",
+"start": 10.24,
+"end": 10.32
+},
+{
+"text": "te",
+"type": "word",
+"start": 10.4,
+"end": 10.48
+},
+{
+"text": "lo",
+"type": "word",
+"start": 10.52,
+"end": 10.56
+},
+{
+"text": "cuento",
+"type": "word",
+"start": 10.64,
+"end": 10.88
+},
+{
+"text": "aquí.",
+"type": "word",
+"start": 11.0,
+"end": 11.52
+},
+{
+"text": "Comenta",
+"type": "word",
+"start": 11.6,
+"end": 11.92
+},
+{
+"text": "QUIERO",
+"type": "word",
+"start": 12.08,
+"end": 12.4
+},
+{
+"text": "y",
+"type": "word",
+"start": 12.48,
+"end": 12.56
+},
+{
+"text": "te",
+"type": "word",
+"start": 12.6,
+"end": 12.64
+},
+{
+"text": "explico.",
+"type": "word",
+"start": 12.72,
+"end": 13.52
+}
+]
