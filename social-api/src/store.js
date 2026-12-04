@@ -3,7 +3,7 @@ import pg from "pg";
 import { clave } from "./marca.js";
 
 const TABLE = "social.soy_petra_social_tokens";
-let pool = null;
+export let pool = null;
 const memory = new Map();
 
 // Usuario de conexión: el de DATABASE_URL, salvo que PETRA_DB_ROL=petra_social y exista

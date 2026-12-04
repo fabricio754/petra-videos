@@ -4,6 +4,7 @@
 //   GET  /oauth/google/start    autorizar YouTube (requiere ?key=SETUP_KEY)
 //   GET  /oauth/meta/start      autorizar Facebook + Instagram (requiere ?key=SETUP_KEY)
 //   POST /mcp/:secret           endpoint MCP (Streamable HTTP, sin estado)
+//   POST /_c/:red/:evento       contador público de clics de WhatsApp (204; /_c/inm/... para INM)
 // Marcas: MCP_SECRET abre Soy Petra (sp); MCP_SECRET_INM abre Petra Inmobiliaria (inm).
 // Los /oauth/*/start aceptan ?marca=inm para autorizar las cuentas de Petra Inmobiliaria.
 import crypto from "node:crypto";
@@ -15,6 +16,7 @@ import { initStore, tokenStatus } from "./store.js";
 import { conMarca, marca, MARCAS } from "./marca.js";
 import { googleAuthUrl, googleExchange, ytChannel, ytRecentVideos, ytListComments, ytReply, ytCommentOnVideo, ytAnalytics, ytSearchInsights, ytRetention, ytTrafficSources } from "./google.js";
 import { verVideo } from "./video.js";
+import { initClics, rutaClic, contarClics } from "./clics.js";
 import { metaAuthUrl, metaExchange, metaRecentPosts, metaListComments, metaReply, metaCommentOnPost, metaMetrics } from "./meta.js";
 
 const PORT = process.env.PORT || 10000;
@@ -88,6 +90,9 @@ app.get("/terminos", (_req, res) => res.send(page("Términos del servicio — Pe
 <li>No se permite usar la herramienta para enviar spam, recopilar datos de terceros ni publicar en cuentas ajenas.</li>
 <li>Soy Petra puede suspender el acceso en cualquier momento.</li></ul>
 <p>Contacto: fabricio@petrasecondaries.com</p>${FOOT}`)));
+
+// Contador de clics de los botones de WhatsApp (sendBeacon). Siempre 204.
+app.post("/_c/:a/:b/:c?", rutaClic);
 
 // Verificación de dominio por archivo (TikTok y otros): TIKTOK_VERIFY_FILE="nombre.txt|contenido"
 app.get("/:file([A-Za-z0-9_\\-]+\\.txt)", (req, res, next) => {
@@ -244,6 +249,12 @@ function buildServer() {
     { red: RED_META, dias: z.number().int().min(1).max(30).default(7) },
     wrap(({ red, dias }) => metaMetrics({ red, days: dias })),
   );
+  s.tool(
+    "contador_whatsapp",
+    `Clics en los botones de WhatsApp de ${M} en los últimos N días (hora de Bogotá): totales por evento (visita, toque, copia), por red y por día. Sin bots. Reemplaza leer los logs de Render.`,
+    { dias: z.number().int().min(1).max(90).default(7) },
+    wrap(({ dias }) => contarClics(marca().id, dias)),
+  );
   // Ver videos ajenos (Cazador, Desarmador)
   s.tool(
     "ver_video",
@@ -285,4 +296,5 @@ async function atenderMcp(req, res) {
 }
 
 await initStore().catch((e) => console.error("No se pudo preparar la base de datos:", e.message));
+await initClics();
 app.listen(PORT, () => console.log(`petra-social-api escuchando en ${PORT}`));
