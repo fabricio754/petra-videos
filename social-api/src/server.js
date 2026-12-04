@@ -63,7 +63,7 @@ app.get("/", async (req, res) => {
 <ul><li>Lee y responde los comentarios que reciben sus propios videos.</li>
 <li>Consulta las métricas de sus propios videos (vistas, me gusta, comentarios, compartidos, tiempo de reproducción) para decidir qué contenido publicar.</li></ul>
 <p>También la usa <b>Petra Inmobiliaria</b>, de la misma empresa, para sus propias cuentas, con permisos y datos separados.</p>
-<p>Solo se conectan cuentas que pertenecen a Soy Petra o a Petra Inmobiliaria. No se publica contenido en cuentas de terceros, no se venden datos y no se usan para publicidad.</p>
+<p>Solo se conectan cuentas que pertenecen a Soy Petra o a Petra Inmobiliaria. No se publica contenido en cuentas de terceros y no se venden datos. Con Google Ads, cada marca administra solo sus propias campañas de anuncios.</p>
 <p><b>Conexiones activas:</b> ${Object.entries(await tokenStatus().catch(() => ({}))).map(([k, v]) => `${k}: ${v?.conectado ? "conectado" : "pendiente"}`).join(" · ")}</p>
 ${FOOT}`));
 });
