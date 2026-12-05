@@ -194,7 +194,7 @@ async function reconocerCancion(file, dur, dir) {
     const it = await apifyRunSync("omkar-cloud~shazam-song-recognition", { audioUrls: [`${base}/clip/${id}.m4a`], durationSeconds: 12 }, 30);
     return it?.title ? `${it.title}${it.artist_name ? " — " + it.artist_name : ""}` : null;
   } catch {
-    return "no se reconoció una canción (probablemente solo voz o audio propio)";
+    return "Shazam no la reconoció (pasa con audio propio, o cuando la voz tapa la música)";
   } finally {
     clips.delete(id);
     for (const [k, v] of clips) if (v.expira < Date.now()) clips.delete(k);
@@ -211,6 +211,7 @@ async function medirAudio(file) {
   try {
     const gancho = await vol(["-t", "3"]);
     const todo = await vol([]);
+    if (todo != null && todo < -70) return "video mudo: no tiene sonido";
     const { stderr } = await run(ffmpegPath, ["-hide_banner", "-t", "5", "-i", file, "-vn", "-af", "silencedetect=n=-40dB:d=0.3", "-f", "null", "-"]);
     const ini = stderr.match(/silence_start:\s*(-?[\d.]+)/);
     const fin = stderr.match(/silence_end:\s*([\d.]+)/);
