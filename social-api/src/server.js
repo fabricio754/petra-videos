@@ -234,7 +234,7 @@ function buildServer() {
 
   s.tool(
     "youtube_buscar",
-    "Para el Buscador de palabras clave: dada una búsqueda, devuelve las sugerencias de autocompletado de YouTube en Colombia (lo que la gente escribe) y los videos que hoy rankean para esa búsqueda, con vistas, comentarios y duración.",
+    "Para el Buscador de palabras clave: dada una búsqueda, devuelve las sugerencias de autocompletado de YouTube en Colombia (lo que la gente escribe) y los videos que hoy rankean para esa búsqueda, con vistas, comentarios, duración y suscriptores del canal.",
     { q: z.string().min(2), region: z.string().default("CO"), max: z.number().int().min(1).max(25).default(10) },
     wrap(({ q, region, max }) => ytSearchInsights({ q, region, max })),
   );

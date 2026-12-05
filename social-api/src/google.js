@@ -307,6 +307,13 @@ export async function ytSearchInsights({ q, region = "CO", lang = "es", max = 10
     const v = await yt("videos", { query: { part: "statistics,contentDetails", id: ids.join(",") } });
     stats = Object.fromEntries((v.items ?? []).map((x) => [x.id, { ...x.statistics, duracion: x.contentDetails?.duration }]));
   }
+  // Suscriptores de cada canal (1 unidad de cuota por llamada, hasta 50 canales).
+  const canales = [...new Set((s.items ?? []).map((i) => i.snippet.channelId).filter(Boolean))];
+  let subs = {};
+  if (canales.length) {
+    const c = await yt("channels", { query: { part: "statistics", id: canales.join(",") } }).catch(() => ({ items: [] }));
+    subs = Object.fromEntries((c.items ?? []).map((x) => [x.id, x.statistics?.hiddenSubscriberCount ? null : Number(x.statistics?.subscriberCount ?? 0)]));
+  }
   return {
     busqueda: q,
     sugerencias: sug,
@@ -314,6 +321,7 @@ export async function ytSearchInsights({ q, region = "CO", lang = "es", max = 10
       video_id: i.id.videoId,
       titulo: i.snippet.title,
       canal: i.snippet.channelTitle,
+      suscriptores_canal: subs[i.snippet.channelId] ?? null,
       publicado: i.snippet.publishedAt,
       vistas: Number(stats[i.id.videoId]?.viewCount ?? 0),
       comentarios: Number(stats[i.id.videoId]?.commentCount ?? 0),
