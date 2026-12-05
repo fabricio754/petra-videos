@@ -169,7 +169,33 @@ function moments(dur, max) {
   return ts;
 }
 
-export async function verVideo({ url, max_cuadros = 20 }) {
+// Los cuadros se mandan por partes a tamaño completo: la respuesta tiene un tope y antes se perdía el final.
+// Cada parte se guarda en memoria 15 min para que pedir la siguiente no vuelva a bajar el video.
+const cache = new Map();
+const CACHE_MS = 15 * 60_000;
+
+function respuestaParte(entry, parte) {
+  const n = entry.partes.length;
+  const p = Math.min(Math.max(parte, 1), n);
+  const content = [];
+  if (p === 1) content.push({ type: "text", text: JSON.stringify(entry.info, null, 1) });
+  content.push({
+    type: "text",
+    text: n === 1
+      ? "Todos los cuadros vienen en esta respuesta."
+      : `Parte ${p} de ${n}.` + (p < n ? ` Faltan cuadros: vuelve a llamar ver_video con la misma url y parte=${p + 1} antes de concluir.` : " Ya tienes todos los cuadros."),
+  });
+  for (const f of entry.partes[p - 1]) {
+    content.push({ type: "text", text: `Cuadro en ${f.t} s:` });
+    content.push({ type: "image", data: f.data, mimeType: "image/jpeg" });
+  }
+  return { content };
+}
+
+export async function verVideo({ url, max_cuadros = 20, parte = 1 }) {
+  for (const [k, v] of cache) if (v.expira < Date.now()) cache.delete(k);
+  const clave = `${url}|${max_cuadros}`;
+  if (cache.has(clave)) return respuestaParte(cache.get(clave), parte);
   const meta = await resolve(url);
   const dir = await mkdtemp(path.join(tmpdir(), "vv-"));
   try {
@@ -178,17 +204,18 @@ export async function verVideo({ url, max_cuadros = 20 }) {
     const { stdout } = await run(ffprobe.path, ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", file]);
     const dur = parseFloat(stdout) || meta.duracion || 15;
     const ts = moments(dur, Math.min(Math.max(max_cuadros, 6), 30));
-    // La respuesta completa tiene un tope de tamaño: con 20 cuadros a 360 px se perdían los últimos.
-    // Se prueba de mayor a menor calidad hasta que todos los cuadros quepan en el presupuesto.
-    let frames = [];
-    for (const [ancho, q] of [[360, 6], [300, 8], [256, 10], [216, 13], [180, 16]]) {
-      frames = [];
-      for (const [i, t] of ts.entries()) {
-        const out = path.join(dir, `f${i}.jpg`);
-        await run(ffmpegPath, ["-loglevel", "error", "-ss", String(t), "-i", file, "-frames:v", "1", "-vf", `scale=${ancho}:-2`, "-q:v", String(q), "-update", "1", "-y", out]);
-        frames.push({ t, data: (await readFile(out)).toString("base64") });
-      }
-      if (frames.reduce((n, f) => n + f.data.length, 0) <= PRESUPUESTO_CUADROS) break;
+    const frames = [];
+    for (const [i, t] of ts.entries()) {
+      const out = path.join(dir, `f${i}.jpg`);
+      await run(ffmpegPath, ["-loglevel", "error", "-ss", String(t), "-i", file, "-frames:v", "1", "-vf", "scale=360:-2", "-q:v", "6", "-update", "1", "-y", out]);
+      frames.push({ t, data: (await readFile(out)).toString("base64") });
+    }
+    const partes = [[]];
+    let peso = 0;
+    for (const f of frames) {
+      if (peso + f.data.length > PRESUPUESTO_CUADROS && partes.at(-1).length) { partes.push([]); peso = 0; }
+      partes.at(-1).push(f);
+      peso += f.data.length;
     }
     if (meta.seguidoresPendiente) {
       meta.seguidores = await Promise.race([meta.seguidoresPendiente, new Promise((r) => setTimeout(() => r(null), 30_000))]);
@@ -205,14 +232,12 @@ export async function verVideo({ url, max_cuadros = 20 }) {
       duracion_s: Math.round(dur * 10) / 10, fecha_publicacion: meta.fecha, texto_publicacion: meta.texto,
       transcripcion: meta.transcripcion ?? "sin transcripción (el video no tiene voz o no se pudo transcribir); lee el texto en pantalla de los cuadros",
       cuadros: ts.map((t) => `${t}s`).join(", "),
-      nota: "Mira cada cuadro tú mismo. Los primeros (0–3 s) son el gancho.",
+      partes_de_cuadros: partes.length,
+      nota: "Mira cada cuadro tú mismo. Los primeros (0–3 s) son el gancho." + (partes.length > 1 ? ` Los cuadros vienen en ${partes.length} partes: pide todas antes de describir el video.` : ""),
     };
-    const content = [{ type: "text", text: JSON.stringify(info, null, 1) }];
-    for (const f of frames) {
-      content.push({ type: "text", text: `Cuadro en ${f.t} s:` });
-      content.push({ type: "image", data: f.data, mimeType: "image/jpeg" });
-    }
-    return { content };
+    const entry = { info, partes, expira: Date.now() + CACHE_MS };
+    cache.set(clave, entry);
+    return respuestaParte(entry, parte);
   } finally {
     await rm(dir, { recursive: true, force: true });
   }

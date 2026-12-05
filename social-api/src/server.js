@@ -321,8 +321,8 @@ function buildServer() {
   );
   s.tool(
     "ver_video",
-    "Para el Cazador y el Desarmador: baja un video público de TikTok, Instagram (Reel), Facebook (Reel o video) o YouTube (Short) y devuelve sus cuadros como imágenes (denso en el gancho 0–3 s y luego a lo largo de todo el video), la transcripción del audio con tiempos, el texto de la publicación y sus números. Tú miras los cuadros y describes el gancho visual, las tomas y el texto en pantalla. Nada se guarda.",
-    { url: z.string().url(), max_cuadros: z.number().int().min(6).max(30).default(20) },
+    "Para el Cazador y el Desarmador: baja un video público de TikTok, Instagram (Reel), Facebook (Reel o video) o YouTube (Short) y devuelve sus cuadros como imágenes (denso en el gancho 0–3 s y luego a lo largo de todo el video), la transcripción del audio con tiempos, el texto de la publicación y sus números. Tú miras los cuadros y describes el gancho visual, las tomas y el texto en pantalla. Si los cuadros no caben en una respuesta, llegan por partes: pide la siguiente con la misma url y parte=2, 3… El video no se guarda; los cuadros quedan 15 min en memoria para servir las partes.",
+    { url: z.string().url(), max_cuadros: z.number().int().min(6).max(30).default(20), parte: z.number().int().min(1).default(1) },
     async (args) => {
       try {
         return await verVideo(args);
