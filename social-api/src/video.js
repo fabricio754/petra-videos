@@ -100,8 +100,14 @@ async function resolve(url) {
     const it = await apifyRunSync("sian.agency~facebook-ai-transcript-extractor", { facebookUrl: url }, 60);
     const video = it.download_url_sd ?? it.download_url_hd;
     if (!video) throw new Error("Facebook no entregó el archivo de video (¿privado o borrado?).");
+    // Seguidores de la página (~6 s, ~0,008 USD): corre mientras se baja el video.
+    const seg = it.ownerId
+      ? apifyRunSync("apify~facebook-pages-scraper", { startUrls: [{ url: `https://www.facebook.com/${it.ownerId}` }] }, 45)
+          .then((p) => p?.followers ?? null)
+          .catch(() => null)
+      : Promise.resolve(null);
     return {
-      red: "Facebook", video, texto: it.caption, cuenta: it.username, vistas: it.viewCount,
+      red: "Facebook", video, texto: it.caption, cuenta: it.username, vistas: it.viewCount, seguidoresPendiente: seg,
       comentarios: it.commentCount, duracion: it.duration, fecha: it.timestamp,
       transcripcion: (it.vttSubtitles && vttLineas(it.vttSubtitles)) || it.transcript || null,
     };
@@ -153,6 +159,9 @@ export async function verVideo({ url, max_cuadros = 20 }) {
       const out = path.join(dir, `f${i}.jpg`);
       await run(ffmpegPath, ["-loglevel", "error", "-ss", String(t), "-i", file, "-frames:v", "1", "-vf", "scale=360:-2", "-q:v", "6", "-update", "1", "-y", out]);
       frames.push({ t, data: (await readFile(out)).toString("base64") });
+    }
+    if (meta.seguidoresPendiente) {
+      meta.seguidores = await Promise.race([meta.seguidoresPendiente, new Promise((r) => setTimeout(() => r(null), 30_000))]);
     }
     if (meta.transcripcionPendiente) {
       meta.transcripcion = await Promise.race([
