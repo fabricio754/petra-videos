@@ -8,9 +8,12 @@ import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import ffmpegPath from "ffmpeg-static";
 import ffprobe from "ffprobe-static";
+import crypto from "node:crypto";
 
 const run = promisify(execFile);
 const APIFY = "https://api.apify.com/v2";
+// Tope total de los cuadros en base64 (~300 KB de imagen) para que la respuesta llegue entera.
+const PRESUPUESTO_CUADROS = 400_000;
 
 function apifyToken() {
   const t = process.env.APIFY_TOKEN;
@@ -39,6 +42,13 @@ async function download(url, file) {
   const buf = Buffer.from(await r.arrayBuffer());
   if (buf.length > 150 * 1024 * 1024) throw new Error("Video demasiado grande (>150 MB).");
   await writeFile(file, buf);
+}
+
+// Nombre de la canción tal como lo da la red; «audio original» si la cuenta usó su propio sonido.
+function musica(nombre, autor, original) {
+  if (original === true || /original sound|sonido original|audio original/i.test(nombre ?? "")) return `audio original${autor ? " de " + autor : ""}`;
+  if (!nombre) return null;
+  return autor ? `${nombre} — ${autor}` : nombre;
 }
 
 function vttLineas(texto) {
@@ -74,9 +84,12 @@ async function resolve(url) {
     const video = it.mediaUrls?.[0] ?? it.videoMeta?.downloadAddr;
     if (!video) throw new Error("TikTok no entregó el archivo de video.");
     const subs = it.videoMeta?.subtitleLinks ?? [];
-    const sub = subs.find((s) => /^es/i.test(s.language ?? "")) ?? subs[0];
+    // TikTok nombra los idiomas como «spa-ES» o «eng-US»; con /^es/ no encontraba el español y tomaba
+    // la primera pista, a veces una traducción automática al inglés.
+    const sub = subs.find((s) => /^(es|spa)/i.test(s.language ?? "")) ?? subs.find((s) => !/^(en|eng)/i.test(s.language ?? "")) ?? subs[0];
     return {
       red: "TikTok", video, texto: it.text, cuenta: it.authorMeta?.name, seguidores: it.authorMeta?.fans,
+      musica: musica(it.musicMeta?.musicName, it.musicMeta?.musicAuthor, it.musicMeta?.musicOriginal),
       vistas: it.playCount, comentarios: it.commentCount, duracion: it.videoMeta?.duration,
       transcripcion: sub ? await vttToText(sub.downloadLink ?? sub.tiktokLink) : null,
     };
@@ -99,6 +112,7 @@ async function resolve(url) {
       : Promise.resolve(null);
     return {
       red: "Instagram", video: it.videoUrl, texto: it.caption, cuenta: it.ownerUsername, seguidoresPendiente: seg,
+      musica: musica(it.musicInfo?.song_name, it.musicInfo?.artist_name, it.musicInfo?.uses_original_audio),
       vistas: it.videoPlayCount ?? it.videoViewCount, comentarios: it.commentsCount, duracion: it.videoDuration,
       fecha: it.timestamp, transcripcionPendiente: tr, limiteTranscripcion: Date.now() + 40_000,
     };
@@ -156,7 +170,89 @@ function moments(dur, max) {
   return ts;
 }
 
-export async function verVideo({ url, max_cuadros = 20 }) {
+// Clip de audio temporal para el reconocedor de canciones: enlace secreto que vive 3 min y no se lista en ningún lado.
+const clips = new Map();
+export function leerClip(id) {
+  const c = clips.get(id);
+  return c && c.expira > Date.now() ? c.buf : null;
+}
+
+// Reconoce la canción (Shazam vía Apify, ~0,002 USD; si no reconoce nada no cobra).
+async function reconocerCancion(file, dur, dir) {
+  const base = process.env.RENDER_EXTERNAL_URL;
+  if (!base) return null;
+  const out = path.join(dir, "clip.m4a");
+  const desde = Math.max(0, Math.min(dur / 2 - 6, dur - 12));
+  try {
+    await run(ffmpegPath, ["-loglevel", "error", "-ss", String(desde), "-i", file, "-t", "12", "-vn", "-c:a", "aac", "-b:a", "96k", "-y", out]);
+  } catch {
+    return "el video no tiene audio";
+  }
+  const id = crypto.randomBytes(18).toString("hex");
+  clips.set(id, { buf: await readFile(out), expira: Date.now() + 3 * 60_000 });
+  try {
+    const it = await apifyRunSync("omkar-cloud~shazam-song-recognition", { audioUrls: [`${base}/clip/${id}.m4a`], durationSeconds: 12 }, 30);
+    return it?.title ? `${it.title}${it.artist_name ? " — " + it.artist_name : ""}` : null;
+  } catch {
+    return "no se reconoció una canción (probablemente solo voz o audio propio)";
+  } finally {
+    clips.delete(id);
+    for (const [k, v] of clips) if (v.expira < Date.now()) clips.delete(k);
+  }
+}
+
+// Mide el arranque del audio: si hay silencio al inicio y qué tan fuerte suena el gancho frente al resto.
+async function medirAudio(file) {
+  const vol = async (args) => {
+    const { stderr } = await run(ffmpegPath, ["-hide_banner", ...args, "-i", file, "-vn", "-af", "volumedetect", "-f", "null", "-"]);
+    const m = stderr.match(/mean_volume:\s*(-?[\d.]+) dB/);
+    return m ? parseFloat(m[1]) : null;
+  };
+  try {
+    const gancho = await vol(["-t", "3"]);
+    const todo = await vol([]);
+    const { stderr } = await run(ffmpegPath, ["-hide_banner", "-t", "5", "-i", file, "-vn", "-af", "silencedetect=n=-40dB:d=0.3", "-f", "null", "-"]);
+    const ini = stderr.match(/silence_start:\s*(-?[\d.]+)/);
+    const fin = stderr.match(/silence_end:\s*([\d.]+)/);
+    const arranque = ini && parseFloat(ini[1]) <= 0.05
+      ? `silencio al inicio: el sonido empieza en el segundo ${fin ? (Math.round(parseFloat(fin[1]) * 10) / 10) : "5 o después"}`
+      : "el sonido arranca desde el segundo 0";
+    if (gancho == null || todo == null) return arranque;
+    const dif = Math.round((gancho - todo) * 10) / 10;
+    const comp = Math.abs(dif) < 2 ? "igual de fuerte que el resto" : dif > 0 ? `${dif} dB más fuerte que el resto` : `${-dif} dB más suave que el resto`;
+    return `${arranque}; volumen 0–3 s ${comp} (media ${gancho} dB)`;
+  } catch {
+    return "el video no tiene audio";
+  }
+}
+
+// Los cuadros se mandan por partes a tamaño completo: la respuesta tiene un tope y antes se perdía el final.
+// Cada parte se guarda en memoria 15 min para que pedir la siguiente no vuelva a bajar el video.
+const cache = new Map();
+const CACHE_MS = 15 * 60_000;
+
+function respuestaParte(entry, parte) {
+  const n = entry.partes.length;
+  const p = Math.min(Math.max(parte, 1), n);
+  const content = [];
+  if (p === 1) content.push({ type: "text", text: JSON.stringify(entry.info, null, 1) });
+  content.push({
+    type: "text",
+    text: n === 1
+      ? "Todos los cuadros vienen en esta respuesta."
+      : `Parte ${p} de ${n}.` + (p < n ? ` Faltan cuadros: vuelve a llamar ver_video con la misma url y parte=${p + 1} antes de concluir.` : " Ya tienes todos los cuadros."),
+  });
+  for (const f of entry.partes[p - 1]) {
+    content.push({ type: "text", text: `Cuadro en ${f.t} s:` });
+    content.push({ type: "image", data: f.data, mimeType: "image/jpeg" });
+  }
+  return { content };
+}
+
+export async function verVideo({ url, max_cuadros = 20, parte = 1 }) {
+  for (const [k, v] of cache) if (v.expira < Date.now()) cache.delete(k);
+  const clave = `${url}|${max_cuadros}`;
+  if (cache.has(clave)) return respuestaParte(cache.get(clave), parte);
   const meta = await resolve(url);
   const dir = await mkdtemp(path.join(tmpdir(), "vv-"));
   try {
@@ -165,11 +261,20 @@ export async function verVideo({ url, max_cuadros = 20 }) {
     const { stdout } = await run(ffprobe.path, ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", file]);
     const dur = parseFloat(stdout) || meta.duracion || 15;
     const ts = moments(dur, Math.min(Math.max(max_cuadros, 6), 30));
+    const cancionPendiente = reconocerCancion(file, dur, dir).catch(() => null);
+    const audioInicio = await medirAudio(file);
     const frames = [];
     for (const [i, t] of ts.entries()) {
       const out = path.join(dir, `f${i}.jpg`);
       await run(ffmpegPath, ["-loglevel", "error", "-ss", String(t), "-i", file, "-frames:v", "1", "-vf", "scale=360:-2", "-q:v", "6", "-update", "1", "-y", out]);
       frames.push({ t, data: (await readFile(out)).toString("base64") });
+    }
+    const partes = [[]];
+    let peso = 0;
+    for (const f of frames) {
+      if (peso + f.data.length > PRESUPUESTO_CUADROS && partes.at(-1).length) { partes.push([]); peso = 0; }
+      partes.at(-1).push(f);
+      peso += f.data.length;
     }
     if (meta.seguidoresPendiente) {
       meta.seguidores = await Promise.race([meta.seguidoresPendiente, new Promise((r) => setTimeout(() => r(null), 30_000))]);
@@ -182,17 +287,18 @@ export async function verVideo({ url, max_cuadros = 20 }) {
     }
     const info = {
       red: meta.red, cuenta: meta.cuenta, seguidores: meta.seguidores, vistas: meta.vistas, comentarios: meta.comentarios,
+      musica_segun_la_red: meta.musica ?? "la red no informa la canción",
+      cancion_reconocida: (await cancionPendiente) ?? "no se pudo revisar",
+      audio_inicio: audioInicio,
       duracion_s: Math.round(dur * 10) / 10, fecha_publicacion: meta.fecha, texto_publicacion: meta.texto,
       transcripcion: meta.transcripcion ?? "sin transcripción (el video no tiene voz o no se pudo transcribir); lee el texto en pantalla de los cuadros",
       cuadros: ts.map((t) => `${t}s`).join(", "),
-      nota: "Mira cada cuadro tú mismo. Los primeros (0–3 s) son el gancho.",
+      partes_de_cuadros: partes.length,
+      nota: "Mira cada cuadro tú mismo. Los primeros (0–3 s) son el gancho." + (partes.length > 1 ? ` Los cuadros vienen en ${partes.length} partes: pide todas antes de describir el video.` : ""),
     };
-    const content = [{ type: "text", text: JSON.stringify(info, null, 1) }];
-    for (const f of frames) {
-      content.push({ type: "text", text: `Cuadro en ${f.t} s:` });
-      content.push({ type: "image", data: f.data, mimeType: "image/jpeg" });
-    }
-    return { content };
+    const entry = { info, partes, expira: Date.now() + CACHE_MS };
+    cache.set(clave, entry);
+    return respuestaParte(entry, parte);
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
