@@ -1,4 +1,4 @@
-// ver_video: baja un video público (TikTok, Instagram Reel o YouTube Short), saca cuadros con ffmpeg
+// ver_video: baja un video público (TikTok, Instagram Reel, Facebook Reel o YouTube Short), saca cuadros con ffmpeg
 // y los devuelve como imágenes para que el agente los mire él mismo.
 // Nada se guarda: todo vive en una carpeta temporal que se borra al terminar.
 import { mkdtemp, rm, readFile, writeFile } from "node:fs/promises";
@@ -18,9 +18,10 @@ function apifyToken() {
   return t;
 }
 
-async function apifyRunSync(actor, input) {
-  const r = await fetch(`${APIFY}/acts/${actor}/run-sync-get-dataset-items?timeout=120&maxTotalChargeUsd=0.5`, {
+async function apifyRunSync(actor, input, segundos = 90) {
+  const r = await fetch(`${APIFY}/acts/${actor}/run-sync-get-dataset-items?timeout=${segundos}&maxTotalChargeUsd=0.5`, {
     method: "POST",
+    signal: AbortSignal.timeout((segundos + 15) * 1000),
     headers: { "content-type": "application/json", authorization: `Bearer ${apifyToken()}` },
     body: JSON.stringify(input),
   });
@@ -32,30 +33,34 @@ async function apifyRunSync(actor, input) {
 
 async function download(url, file) {
   const headers = url.startsWith(APIFY) ? { authorization: `Bearer ${apifyToken()}` } : {};
-  const r = await fetch(url, { headers });
+  // Sin tope de tiempo, una descarga lenta dejaba la herramienta colgada.
+  const r = await fetch(url, { headers, signal: AbortSignal.timeout(60_000) });
   if (!r.ok) throw new Error(`No pude bajar el video: ${r.status}`);
   const buf = Buffer.from(await r.arrayBuffer());
   if (buf.length > 150 * 1024 * 1024) throw new Error("Video demasiado grande (>150 MB).");
   await writeFile(file, buf);
 }
 
+function vttLineas(texto) {
+  const out = [];
+  let t = null;
+  for (const l of texto.split(/\r?\n/)) {
+    const m = l.match(/^(\d{2}:)?(\d{2}):(\d{2})[.,]\d{3}\s+-->/);
+    if (m) { t = `${m[2]}:${m[3]}`; continue; }
+    if (t && l.trim() && !/^WEBVTT|^\d+$/.test(l.trim())) {
+      if (!out.length || !out[out.length - 1].endsWith(l.trim())) out.push(`[${t}] ${l.trim()}`);
+      t = null;
+    }
+  }
+  return out.join("\n") || null;
+}
+
 async function vttToText(url) {
   try {
     const headers = url.startsWith(APIFY) ? { authorization: `Bearer ${apifyToken()}` } : {};
-    const r = await fetch(url, { headers });
+    const r = await fetch(url, { headers, signal: AbortSignal.timeout(20_000) });
     if (!r.ok) return null;
-    const lines = (await r.text()).split(/\r?\n/);
-    const out = [];
-    let t = null;
-    for (const l of lines) {
-      const m = l.match(/^(\d{2}:)?(\d{2}):(\d{2})[.,]\d{3}\s+-->/);
-      if (m) { t = `${m[2]}:${m[3]}`; continue; }
-      if (t && l.trim() && !/^WEBVTT|^\d+$/.test(l.trim())) {
-        if (!out.length || !out[out.length - 1].endsWith(l.trim())) out.push(`[${t}] ${l.trim()}`);
-        t = null;
-      }
-    }
-    return out.join("\n") || null;
+    return vttLineas(await r.text());
   } catch {
     return null;
   }
@@ -77,15 +82,28 @@ async function resolve(url) {
     };
   }
   if (/instagram\.com/.test(url)) {
-    const [it, tr] = await Promise.all([
-      apifyRunSync("apify~instagram-scraper", { directUrls: [url], resultsType: "posts", resultsLimit: 1 }),
-      apifyRunSync("tubetext~instagram-reels-transcript", { urls: [url], includeTimestampedText: true }).catch(() => null),
-    ]);
+    // La transcripción tarda 40–50 s. Antes se esperaba antes de bajar el video y la herramienta
+    // pasaba el tiempo límite (quedaba «colgada»). Ahora corre en paralelo y se espera hasta 40 s desde el inicio.
+    const tr = apifyRunSync("tubetext~instagram-reels-transcript", { urls: [url], includeTimestampedText: true }, 60)
+      .then((t) => t?.timestampedText || t?.transcript || (t?.audioType ? `sin voz (${t.audioType}${t.musicTitle ? ": " + t.musicTitle : ""})` : null))
+      .catch(() => null);
+    const it = await apifyRunSync("apify~instagram-scraper", { directUrls: [url], resultsType: "posts", resultsLimit: 1 }, 60);
     if (!it.videoUrl) throw new Error("Esa publicación de Instagram no tiene video.");
     return {
       red: "Instagram", video: it.videoUrl, texto: it.caption, cuenta: it.ownerUsername,
       vistas: it.videoPlayCount ?? it.videoViewCount, comentarios: it.commentsCount, duracion: it.videoDuration,
-      transcripcion: tr?.timestampedText || tr?.transcript || (tr?.audioType ? `sin voz (${tr.audioType}${tr.musicTitle ? ": " + tr.musicTitle : ""})` : null),
+      fecha: it.timestamp, transcripcionPendiente: tr, limiteTranscripcion: Date.now() + 40_000,
+    };
+  }
+  if (/facebook\.com|fb\.watch/.test(url)) {
+    // Un solo actor trae el archivo, la transcripción y los números (~10 s, ~0,02 USD).
+    const it = await apifyRunSync("sian.agency~facebook-ai-transcript-extractor", { facebookUrl: url }, 60);
+    const video = it.download_url_sd ?? it.download_url_hd;
+    if (!video) throw new Error("Facebook no entregó el archivo de video (¿privado o borrado?).");
+    return {
+      red: "Facebook", video, texto: it.caption, cuenta: it.username, vistas: it.viewCount,
+      comentarios: it.commentCount, duracion: it.duration, fecha: it.timestamp,
+      transcripcion: (it.vttSubtitles && vttLineas(it.vttSubtitles)) || it.transcript || null,
     };
   }
   if (/youtube\.com|youtu\.be/.test(url)) {
@@ -105,7 +123,7 @@ async function resolve(url) {
       duracion: it.durationSeconds, transcripcion: sub ? await vttToText(sub.url) : null,
     };
   }
-  throw new Error("ver_video funciona con enlaces de TikTok, Instagram y YouTube.");
+  throw new Error("ver_video funciona con enlaces de TikTok, Instagram, Facebook y YouTube.");
 }
 
 // Momentos a capturar: denso en el gancho (0–3 s) y luego parejo hasta el final.
@@ -136,9 +154,15 @@ export async function verVideo({ url, max_cuadros = 20 }) {
       await run(ffmpegPath, ["-loglevel", "error", "-ss", String(t), "-i", file, "-frames:v", "1", "-vf", "scale=360:-2", "-q:v", "6", "-update", "1", "-y", out]);
       frames.push({ t, data: (await readFile(out)).toString("base64") });
     }
+    if (meta.transcripcionPendiente) {
+      meta.transcripcion = await Promise.race([
+        meta.transcripcionPendiente,
+        new Promise((r) => setTimeout(() => r(null), Math.max(0, meta.limiteTranscripcion - Date.now()))),
+      ]);
+    }
     const info = {
       red: meta.red, cuenta: meta.cuenta, seguidores: meta.seguidores, vistas: meta.vistas, comentarios: meta.comentarios,
-      duracion_s: Math.round(dur * 10) / 10, texto_publicacion: meta.texto,
+      duracion_s: Math.round(dur * 10) / 10, fecha_publicacion: meta.fecha, texto_publicacion: meta.texto,
       transcripcion: meta.transcripcion ?? "sin transcripción (el video no tiene voz o no se pudo transcribir); lee el texto en pantalla de los cuadros",
       cuadros: ts.map((t) => `${t}s`).join(", "),
       nota: "Mira cada cuadro tú mismo. Los primeros (0–3 s) son el gancho.",
