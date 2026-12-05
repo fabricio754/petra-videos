@@ -107,8 +107,11 @@ async function resolve(url) {
           .catch(() => null)
       : Promise.resolve(null);
     return {
-      red: "Facebook", video, texto: it.caption, cuenta: it.username, vistas: it.viewCount, seguidoresPendiente: seg,
-      comentarios: it.commentCount, duracion: it.duration, fecha: it.timestamp,
+      // Las vistas y comentarios de este actor salen mal (p. ej. 280 vistas donde Facebook muestra 55K):
+      // no se devuelven; el agente usa las cifras de la búsqueda.
+      red: "Facebook", video, texto: it.caption, cuenta: it.username, seguidoresPendiente: seg,
+      vistas: "usar las cifras de la búsqueda", comentarios: "usar las cifras de la búsqueda",
+      duracion: it.duration, fecha: it.timestamp,
       transcripcion: (it.vttSubtitles && vttLineas(it.vttSubtitles)) || it.transcript || null,
     };
   }
