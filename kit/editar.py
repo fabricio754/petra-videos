@@ -288,6 +288,6 @@ if _i:
     if abs(_gain) > 0.4:
         _tmp = job["salida"] + ".tmp.mp4"
         run(["ffmpeg", "-v", "error", "-y", "-i", job["salida"], "-c:v", "copy", "-af",
-             f"volume={_gain:.2f}dB,alimiter=limit=0.84", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", _tmp])
+             f"volume={_gain:.2f}dB,alimiter=limit=0.84:level=false", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", _tmp])
         os.replace(_tmp, job["salida"])
 print("Listo:", job["salida"], f"{total:.1f}s")
