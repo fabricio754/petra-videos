@@ -8,6 +8,7 @@ import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import ffmpegPath from "ffmpeg-static";
 import ffprobe from "ffprobe-static";
+import crypto from "node:crypto";
 
 const run = promisify(execFile);
 const APIFY = "https://api.apify.com/v2";
@@ -169,6 +170,62 @@ function moments(dur, max) {
   return ts;
 }
 
+// Clip de audio temporal para el reconocedor de canciones: enlace secreto que vive 3 min y no se lista en ningún lado.
+const clips = new Map();
+export function leerClip(id) {
+  const c = clips.get(id);
+  return c && c.expira > Date.now() ? c.buf : null;
+}
+
+// Reconoce la canción (Shazam vía Apify, ~0,002 USD; si no reconoce nada no cobra).
+async function reconocerCancion(file, dur, dir) {
+  const base = process.env.RENDER_EXTERNAL_URL;
+  if (!base) return null;
+  const out = path.join(dir, "clip.m4a");
+  const desde = Math.max(0, Math.min(dur / 2 - 6, dur - 12));
+  try {
+    await run(ffmpegPath, ["-loglevel", "error", "-ss", String(desde), "-i", file, "-t", "12", "-vn", "-c:a", "aac", "-b:a", "96k", "-y", out]);
+  } catch {
+    return "el video no tiene audio";
+  }
+  const id = crypto.randomBytes(18).toString("hex");
+  clips.set(id, { buf: await readFile(out), expira: Date.now() + 3 * 60_000 });
+  try {
+    const it = await apifyRunSync("omkar-cloud~shazam-song-recognition", { audioUrls: [`${base}/clip/${id}.m4a`], durationSeconds: 12 }, 30);
+    return it?.title ? `${it.title}${it.artist_name ? " — " + it.artist_name : ""}` : null;
+  } catch {
+    return "no se reconoció una canción (probablemente solo voz o audio propio)";
+  } finally {
+    clips.delete(id);
+    for (const [k, v] of clips) if (v.expira < Date.now()) clips.delete(k);
+  }
+}
+
+// Mide el arranque del audio: si hay silencio al inicio y qué tan fuerte suena el gancho frente al resto.
+async function medirAudio(file) {
+  const vol = async (args) => {
+    const { stderr } = await run(ffmpegPath, ["-hide_banner", ...args, "-i", file, "-vn", "-af", "volumedetect", "-f", "null", "-"]);
+    const m = stderr.match(/mean_volume:\s*(-?[\d.]+) dB/);
+    return m ? parseFloat(m[1]) : null;
+  };
+  try {
+    const gancho = await vol(["-t", "3"]);
+    const todo = await vol([]);
+    const { stderr } = await run(ffmpegPath, ["-hide_banner", "-t", "5", "-i", file, "-vn", "-af", "silencedetect=n=-40dB:d=0.3", "-f", "null", "-"]);
+    const ini = stderr.match(/silence_start:\s*(-?[\d.]+)/);
+    const fin = stderr.match(/silence_end:\s*([\d.]+)/);
+    const arranque = ini && parseFloat(ini[1]) <= 0.05
+      ? `silencio al inicio: el sonido empieza en el segundo ${fin ? (Math.round(parseFloat(fin[1]) * 10) / 10) : "5 o después"}`
+      : "el sonido arranca desde el segundo 0";
+    if (gancho == null || todo == null) return arranque;
+    const dif = Math.round((gancho - todo) * 10) / 10;
+    const comp = Math.abs(dif) < 2 ? "igual de fuerte que el resto" : dif > 0 ? `${dif} dB más fuerte que el resto` : `${-dif} dB más suave que el resto`;
+    return `${arranque}; volumen 0–3 s ${comp} (media ${gancho} dB)`;
+  } catch {
+    return "el video no tiene audio";
+  }
+}
+
 // Los cuadros se mandan por partes a tamaño completo: la respuesta tiene un tope y antes se perdía el final.
 // Cada parte se guarda en memoria 15 min para que pedir la siguiente no vuelva a bajar el video.
 const cache = new Map();
@@ -204,6 +261,8 @@ export async function verVideo({ url, max_cuadros = 20, parte = 1 }) {
     const { stdout } = await run(ffprobe.path, ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", file]);
     const dur = parseFloat(stdout) || meta.duracion || 15;
     const ts = moments(dur, Math.min(Math.max(max_cuadros, 6), 30));
+    const cancionPendiente = reconocerCancion(file, dur, dir).catch(() => null);
+    const audioInicio = await medirAudio(file);
     const frames = [];
     for (const [i, t] of ts.entries()) {
       const out = path.join(dir, `f${i}.jpg`);
@@ -228,7 +287,9 @@ export async function verVideo({ url, max_cuadros = 20, parte = 1 }) {
     }
     const info = {
       red: meta.red, cuenta: meta.cuenta, seguidores: meta.seguidores, vistas: meta.vistas, comentarios: meta.comentarios,
-      musica: meta.musica ?? "la red no informa la canción; escucha si hay voz o música en la transcripción",
+      musica_segun_la_red: meta.musica ?? "la red no informa la canción",
+      cancion_reconocida: (await cancionPendiente) ?? "no se pudo revisar",
+      audio_inicio: audioInicio,
       duracion_s: Math.round(dur * 10) / 10, fecha_publicacion: meta.fecha, texto_publicacion: meta.texto,
       transcripcion: meta.transcripcion ?? "sin transcripción (el video no tiene voz o no se pudo transcribir); lee el texto en pantalla de los cuadros",
       cuadros: ts.map((t) => `${t}s`).join(", "),

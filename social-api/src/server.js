@@ -16,7 +16,7 @@ import { initStore, tokenStatus } from "./store.js";
 import { conMarca, marca, MARCAS } from "./marca.js";
 import { gadsAuthUrl, gadsExchange, gadsCuenta, gadsReporte, gadsGastoHoy, gadsConsulta, gadsBuscarUbicacion, gadsCrearYoutube, gadsCambiarEstado, gadsCambiarPresupuesto } from "./googleads.js";
 import { googleAuthUrl, googleExchange, ytChannel, ytRecentVideos, ytListComments, ytReply, ytCommentOnVideo, ytAnalytics, ytSearchInsights, ytRetention, ytTrafficSources } from "./google.js";
-import { verVideo } from "./video.js";
+import { verVideo, leerClip } from "./video.js";
 import { initClics, rutaClic, contarClics } from "./clics.js";
 import { metaAuthUrl, metaExchange, metaRecentPosts, metaListComments, metaReply, metaCommentOnPost, metaMetrics } from "./meta.js";
 
@@ -66,6 +66,12 @@ app.get("/", async (req, res) => {
 <p>Solo se conectan cuentas que pertenecen a Soy Petra o a Petra Inmobiliaria. No se publica contenido en cuentas de terceros y no se venden datos. Con Google Ads, cada marca administra solo sus propias campañas de anuncios.</p>
 <p><b>Conexiones activas:</b> ${Object.entries(await tokenStatus().catch(() => ({}))).map(([k, v]) => `${k}: ${v?.conectado ? "conectado" : "pendiente"}`).join(" · ")}</p>
 ${FOOT}`));
+});
+
+app.get("/clip/:id.m4a", (req, res) => {
+  const buf = leerClip(req.params.id);
+  if (!buf) return res.status(404).end();
+  res.type("audio/mp4").send(buf);
 });
 
 app.get("/privacidad", (_req, res) => res.send(page("Política de privacidad — Petra Social", `
@@ -321,7 +327,7 @@ function buildServer() {
   );
   s.tool(
     "ver_video",
-    "Para el Cazador y el Desarmador: baja un video público de TikTok, Instagram (Reel), Facebook (Reel o video) o YouTube (Short) y devuelve sus cuadros como imágenes (denso en el gancho 0–3 s y luego a lo largo de todo el video), la transcripción del audio con tiempos, el texto de la publicación y sus números. Tú miras los cuadros y describes el gancho visual, las tomas y el texto en pantalla. Si los cuadros no caben en una respuesta, llegan por partes: pide la siguiente con la misma url y parte=2, 3… El video no se guarda; los cuadros quedan 15 min en memoria para servir las partes.",
+    "Para el Cazador y el Desarmador: baja un video público de TikTok, Instagram (Reel), Facebook (Reel o video) o YouTube (Short) y devuelve sus cuadros como imágenes (denso en el gancho 0–3 s y luego a lo largo de todo el video), la transcripción del audio con tiempos, la canción (según la red y reconocida por su sonido), cómo arranca el audio en el gancho, el texto de la publicación y sus números. Tú miras los cuadros y describes el gancho visual, las tomas y el texto en pantalla. Si los cuadros no caben en una respuesta, llegan por partes: pide la siguiente con la misma url y parte=2, 3… El video no se guarda; los cuadros quedan 15 min en memoria para servir las partes.",
     { url: z.string().url(), max_cuadros: z.number().int().min(6).max(30).default(20), parte: z.number().int().min(1).default(1) },
     async (args) => {
       try {
