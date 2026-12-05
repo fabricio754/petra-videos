@@ -89,8 +89,16 @@ async function resolve(url) {
       .catch(() => null);
     const it = await apifyRunSync("apify~instagram-scraper", { directUrls: [url], resultsType: "posts", resultsLimit: 1 }, 60);
     if (!it.videoUrl) throw new Error("Esa publicación de Instagram no tiene video.");
+    // Seguidores de la cuenta (~6 s, ~0,002 USD): corre mientras se baja el video.
+    const seg = it.ownerUsername
+      ? apifyRunSync("apify~instagram-scraper", {
+          directUrls: [`https://www.instagram.com/${it.ownerUsername}/`], resultsType: "details", resultsLimit: 1,
+        }, 45)
+          .then((p) => p?.followersCount ?? null)
+          .catch(() => null)
+      : Promise.resolve(null);
     return {
-      red: "Instagram", video: it.videoUrl, texto: it.caption, cuenta: it.ownerUsername,
+      red: "Instagram", video: it.videoUrl, texto: it.caption, cuenta: it.ownerUsername, seguidoresPendiente: seg,
       vistas: it.videoPlayCount ?? it.videoViewCount, comentarios: it.commentsCount, duracion: it.videoDuration,
       fecha: it.timestamp, transcripcionPendiente: tr, limiteTranscripcion: Date.now() + 40_000,
     };
