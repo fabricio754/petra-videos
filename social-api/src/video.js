@@ -11,6 +11,8 @@ import ffprobe from "ffprobe-static";
 
 const run = promisify(execFile);
 const APIFY = "https://api.apify.com/v2";
+// Tope total de los cuadros en base64 (~300 KB de imagen) para que la respuesta llegue entera.
+const PRESUPUESTO_CUADROS = 400_000;
 
 function apifyToken() {
   const t = process.env.APIFY_TOKEN;
@@ -39,6 +41,13 @@ async function download(url, file) {
   const buf = Buffer.from(await r.arrayBuffer());
   if (buf.length > 150 * 1024 * 1024) throw new Error("Video demasiado grande (>150 MB).");
   await writeFile(file, buf);
+}
+
+// Nombre de la canción tal como lo da la red; «audio original» si la cuenta usó su propio sonido.
+function musica(nombre, autor, original) {
+  if (original === true || /original sound|sonido original|audio original/i.test(nombre ?? "")) return `audio original${autor ? " de " + autor : ""}`;
+  if (!nombre) return null;
+  return autor ? `${nombre} — ${autor}` : nombre;
 }
 
 function vttLineas(texto) {
@@ -74,9 +83,12 @@ async function resolve(url) {
     const video = it.mediaUrls?.[0] ?? it.videoMeta?.downloadAddr;
     if (!video) throw new Error("TikTok no entregó el archivo de video.");
     const subs = it.videoMeta?.subtitleLinks ?? [];
-    const sub = subs.find((s) => /^es/i.test(s.language ?? "")) ?? subs[0];
+    // TikTok nombra los idiomas como «spa-ES» o «eng-US»; con /^es/ no encontraba el español y tomaba
+    // la primera pista, a veces una traducción automática al inglés.
+    const sub = subs.find((s) => /^(es|spa)/i.test(s.language ?? "")) ?? subs.find((s) => !/^(en|eng)/i.test(s.language ?? "")) ?? subs[0];
     return {
       red: "TikTok", video, texto: it.text, cuenta: it.authorMeta?.name, seguidores: it.authorMeta?.fans,
+      musica: musica(it.musicMeta?.musicName, it.musicMeta?.musicAuthor, it.musicMeta?.musicOriginal),
       vistas: it.playCount, comentarios: it.commentCount, duracion: it.videoMeta?.duration,
       transcripcion: sub ? await vttToText(sub.downloadLink ?? sub.tiktokLink) : null,
     };
@@ -99,6 +111,7 @@ async function resolve(url) {
       : Promise.resolve(null);
     return {
       red: "Instagram", video: it.videoUrl, texto: it.caption, cuenta: it.ownerUsername, seguidoresPendiente: seg,
+      musica: musica(it.musicInfo?.song_name, it.musicInfo?.artist_name, it.musicInfo?.uses_original_audio),
       vistas: it.videoPlayCount ?? it.videoViewCount, comentarios: it.commentsCount, duracion: it.videoDuration,
       fecha: it.timestamp, transcripcionPendiente: tr, limiteTranscripcion: Date.now() + 40_000,
     };
@@ -165,11 +178,17 @@ export async function verVideo({ url, max_cuadros = 20 }) {
     const { stdout } = await run(ffprobe.path, ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", file]);
     const dur = parseFloat(stdout) || meta.duracion || 15;
     const ts = moments(dur, Math.min(Math.max(max_cuadros, 6), 30));
-    const frames = [];
-    for (const [i, t] of ts.entries()) {
-      const out = path.join(dir, `f${i}.jpg`);
-      await run(ffmpegPath, ["-loglevel", "error", "-ss", String(t), "-i", file, "-frames:v", "1", "-vf", "scale=360:-2", "-q:v", "6", "-update", "1", "-y", out]);
-      frames.push({ t, data: (await readFile(out)).toString("base64") });
+    // La respuesta completa tiene un tope de tamaño: con 20 cuadros a 360 px se perdían los últimos.
+    // Se prueba de mayor a menor calidad hasta que todos los cuadros quepan en el presupuesto.
+    let frames = [];
+    for (const [ancho, q] of [[360, 6], [300, 8], [256, 10], [216, 13], [180, 16]]) {
+      frames = [];
+      for (const [i, t] of ts.entries()) {
+        const out = path.join(dir, `f${i}.jpg`);
+        await run(ffmpegPath, ["-loglevel", "error", "-ss", String(t), "-i", file, "-frames:v", "1", "-vf", `scale=${ancho}:-2`, "-q:v", String(q), "-update", "1", "-y", out]);
+        frames.push({ t, data: (await readFile(out)).toString("base64") });
+      }
+      if (frames.reduce((n, f) => n + f.data.length, 0) <= PRESUPUESTO_CUADROS) break;
     }
     if (meta.seguidoresPendiente) {
       meta.seguidores = await Promise.race([meta.seguidoresPendiente, new Promise((r) => setTimeout(() => r(null), 30_000))]);
@@ -182,6 +201,7 @@ export async function verVideo({ url, max_cuadros = 20 }) {
     }
     const info = {
       red: meta.red, cuenta: meta.cuenta, seguidores: meta.seguidores, vistas: meta.vistas, comentarios: meta.comentarios,
+      musica: meta.musica ?? "la red no informa la canción; escucha si hay voz o música en la transcripción",
       duracion_s: Math.round(dur * 10) / 10, fecha_publicacion: meta.fecha, texto_publicacion: meta.texto,
       transcripcion: meta.transcripcion ?? "sin transcripción (el video no tiene voz o no se pudo transcribir); lee el texto en pantalla de los cuadros",
       cuadros: ts.map((t) => `${t}s`).join(", "),
