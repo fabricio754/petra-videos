@@ -18,6 +18,7 @@ import { gadsAuthUrl, gadsExchange, gadsCuenta, gadsReporte, gadsGastoHoy, gadsC
 import { googleAuthUrl, googleExchange, ytChannel, ytRecentVideos, ytListComments, ytReply, ytCommentOnVideo, ytAnalytics, ytSearchInsights, ytRetention, ytTrafficSources } from "./google.js";
 import { verVideo, leerClip } from "./video.js";
 import { initClics, rutaClic, contarClics } from "./clics.js";
+import { dispararBrazo } from "./brazo.js";
 import { metaAuthUrl, metaExchange, metaRecentPosts, metaListComments, metaReply, metaCommentOnPost, metaMetrics } from "./meta.js";
 
 const PORT = process.env.PORT || 10000;
@@ -325,6 +326,15 @@ function buildServer() {
     { campana_id: z.string(), presupuesto_diario_cop: z.number().int().positive() },
     wrap((a) => gadsCambiarPresupuesto(a)),
   );
+  // Solo Soy Petra: el Constructor dispara al Brazo de la cuenta Ultra para que ejecute ya sus órdenes.
+  if (marca().id === "sp") {
+    s.tool(
+      "disparar_brazo",
+      "Solo para el Constructor: hace que el «Brazo del Constructor» (cuenta Ultra) corra YA y ejecute las órdenes Pendiente de «🛠️ Órdenes para Ultra». Primero escribe la orden en Notion, después llama esto. Máximo un disparo cada 30 s.",
+      { motivo: z.string().max(300).optional() },
+      wrap((a) => dispararBrazo(a)),
+    );
+  }
   s.tool(
     "ver_video",
     "Para el Cazador y el Desarmador: baja un video público de TikTok, Instagram (Reel), Facebook (Reel o video) o YouTube (Short) y devuelve sus cuadros como imágenes (denso en el gancho 0–3 s y luego a lo largo de todo el video), la transcripción del audio con tiempos, la canción (según la red y reconocida por su sonido), cómo arranca el audio en el gancho, el texto de la publicación y sus números. Tú miras los cuadros y describes el gancho visual, las tomas y el texto en pantalla. Si los cuadros no caben en una respuesta, llegan por partes: pide la siguiente con la misma url y parte=2, 3… El video no se guarda; los cuadros quedan 15 min en memoria para servir las partes.",

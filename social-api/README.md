@@ -9,6 +9,7 @@ Servidor MCP remoto de Soy Petra para comentarios y métricas por APIs oficiales
 - `BASE_URL` — URL pública del servicio (ej. https://petra-social-api.onrender.com)
 - `MCP_SECRET` — secreto del endpoint `/mcp/<MCP_SECRET>` (es la URL del conector en Claude)
 - `SETUP_KEY` — clave para abrir `/oauth/google/start?key=...` y `/oauth/meta/start?key=...`
+- `BRAZO_TOKEN` — clave del disparo por API del «Brazo del Constructor» (cuenta Ultra). La usa la herramienta `disparar_brazo` (solo Soy Petra). Opcional: `BRAZO_FIRE_URL` si cambia la tarea.
 - `DATABASE_URL` — Postgres donde se guardan los tokens (tabla `soy_petra_social_tokens`)
 - `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` — cliente OAuth de Google Cloud (YouTube Data API v3 + YouTube Analytics API)
 - `META_APP_ID`, `META_APP_SECRET` — app de Meta con Facebook Login; `META_PAGE_ID` opcional (ID de la Página de Soy Petra)
