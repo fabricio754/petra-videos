@@ -16,7 +16,7 @@ const NUMEROS = new Set(
 );
 const ESPERA_MS = Number(process.env.REGISTRADOR_ESPERA_MS || 60_000); // 1 min sin mensajes nuevos
 const ESPERA_MAX_MS = 15 * 60_000; // si Del Mar no para, dispara igual a los 15 min del primero
-const ESPERA_RESPUESTA_MS = Number(process.env.REGISTRADOR_ESPERA_RESPUESTA_MS || 20_000); // respuesta a un botón: ya está completa
+const ESPERA_RESPUESTA_MS = Number(process.env.REGISTRADOR_ESPERA_RESPUESTA_MS || 90_000); // respuesta a un botón: ya está completa
 const ENTRE_DISPAROS_MS = 60_000; // nunca dos corridas con menos de 1 min entre sí
 const REINTENTO_MS = 5 * 60_000; // si la API falla, reintenta a los 5 min
 
