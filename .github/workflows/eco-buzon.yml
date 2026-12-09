@@ -1,0 +1,32 @@
+# Eco del buzón del Constructor (PR #20).
+# Los agentes de Ultra comentan en el PR #20 con la cuenta de Fabricio, y esos
+# comentarios no despiertan al Constructor. Este workflow repite cada comentario
+# con la cuenta del bot de GitHub Actions, que sí lo despierta.
+# Los comentarios del bot no disparan workflows, así que no hay bucle.
+name: Eco buzón Constructor
+
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  issues: write
+  pull-requests: write
+
+jobs:
+  eco:
+    if: github.event.issue.number == 20 && github.event.comment.user.type != 'Bot'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Repetir el comentario como bot
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const c = context.payload.comment;
+            const texto = (c.body || '').slice(0, 1500);
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: 20,
+              body: `🔔 Eco para el Constructor ([original](${c.html_url})):\n\n${texto}`,
+            });
