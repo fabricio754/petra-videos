@@ -5,6 +5,7 @@
 //   GET  /oauth/meta/start      autorizar Facebook + Instagram (requiere ?key=SETUP_KEY)
 //   POST /mcp/:secret           endpoint MCP (Streamable HTTP, sin estado)
 //   POST /_c/:red/:evento       contador público de clics de WhatsApp (204; /_c/inm/... para INM)
+//   POST /kapso/registrador     copia firmada de Kapso; si es de Del Mar, despierta al Registrador (Ultra)
 // Marcas: MCP_SECRET abre Soy Petra (sp); MCP_SECRET_INM abre Petra Inmobiliaria (inm).
 // Los /oauth/*/start aceptan ?marca=inm para autorizar las cuentas de Petra Inmobiliaria.
 import crypto from "node:crypto";
@@ -19,6 +20,7 @@ import { googleAuthUrl, googleExchange, ytChannel, ytRecentVideos, ytListComment
 import { verVideo, leerClip } from "./video.js";
 import { initClics, rutaClic, contarClics } from "./clics.js";
 import { dispararBrazo } from "./brazo.js";
+import { rutaRegistrador, estadoRegistrador } from "./registrador.js";
 import { metaAuthUrl, metaExchange, metaRecentPosts, metaListComments, metaReply, metaCommentOnPost, metaMetrics } from "./meta.js";
 
 const PORT = process.env.PORT || 10000;
@@ -28,7 +30,8 @@ const MCP_SECRET_INM = process.env.MCP_SECRET_INM;
 const SETUP_KEY = process.env.SETUP_KEY;
 
 const app = express();
-app.use(express.json({ limit: "1mb" }));
+// rawBody: Kapso firma los bytes exactos que manda (ver /kapso/registrador).
+app.use(express.json({ limit: "1mb", verify: (req, _res, buf) => { req.rawBody = buf; } }));
 
 // ---------- OAuth (una sola vez por red) ----------
 const states = new Map();
@@ -56,7 +59,7 @@ const FOOT = `<hr><p style="font-size:14px"><a href="/privacidad">Política de p
 
 app.get("/", async (req, res) => {
   if (!(req.headers.accept ?? "").includes("text/html")) {
-    return res.json({ servicio: "petra-social-api", ok: true, conexiones: await tokenStatus().catch(() => ({})), conexiones_inm: await conMarca("inm", () => tokenStatus()).catch(() => ({})) });
+    return res.json({ servicio: "petra-social-api", ok: true, conexiones: await tokenStatus().catch(() => ({})), conexiones_inm: await conMarca("inm", () => tokenStatus()).catch(() => ({})), registrador: estadoRegistrador() });
   }
   res.send(page("Petra Social", `
 <p><b>Petra Social</b> es la herramienta interna de <b>Soy Petra</b> (Petra Secondaries, Colombia) para gestionar sus propias cuentas en redes sociales: YouTube, Facebook, Instagram y TikTok.</p>
@@ -101,6 +104,9 @@ app.get("/terminos", (_req, res) => res.send(page("Términos del servicio — Pe
 
 // Contador de clics de los botones de WhatsApp (sendBeacon). Siempre 204.
 app.post("/_c/:a/:b/:c?", rutaClic);
+
+// Copia de Kapso (número de Petra): despierta al «SP · Registrador» cuando escribe Del Mar.
+app.post("/kapso/registrador", rutaRegistrador);
 
 // Verificación de dominio por archivo (TikTok y otros): TIKTOK_VERIFY_FILE="nombre.txt|contenido"
 app.get("/:file([A-Za-z0-9_\\-]+\\.txt)", (req, res, next) => {
