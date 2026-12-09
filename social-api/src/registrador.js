@@ -16,7 +16,9 @@ const NUMEROS = new Set(
 );
 const ESPERA_MS = Number(process.env.REGISTRADOR_ESPERA_MS || 180_000); // 3 min sin mensajes nuevos
 const ESPERA_MAX_MS = 15 * 60_000; // si Del Mar no para, dispara igual a los 15 min del primero
-const ENTRE_DISPAROS_MS = 5 * 60_000; // nunca dos corridas con menos de 5 min entre sí
+const ESPERA_RESPUESTA_MS = Number(process.env.REGISTRADOR_ESPERA_RESPUESTA_MS || 20_000); // respuesta a un botón: ya está completa
+const ENTRE_DISPAROS_MS = 60_000; // nunca dos corridas con menos de 1 min entre sí
+const REINTENTO_MS = 5 * 60_000; // si la API falla, reintenta a los 5 min
 
 let temporizador = null;
 let primerMensaje = 0;
@@ -44,6 +46,14 @@ export function esDeDelMar(evento) {
   if ((kapso.statuses || []).length) return false;
   const candidatos = [msg.from, msg.to, kapso.from, evento?.conversation?.phone_number];
   return candidatos.some((n) => NUMEROS.has(soloDigitos(n)));
+}
+
+// ¿Es Del Mar tocando un botón o una lista que le mandó el Registrador? Esa respuesta ya está
+// completa: no hace falta esperar el paquete.
+export function esRespuesta(evento) {
+  const msg = evento?.message || {};
+  const tipo = msg.interactive?.type || msg.kapso?.message_type_data?.type || "";
+  return msg.type === "button" || ["button_reply", "list_reply"].includes(tipo);
 }
 
 export function eventosDe(cuerpo) {
@@ -98,24 +108,23 @@ async function disparar() {
     // Reintento en 5 min, sin perder la cuenta.
     pendientes += n;
     primerMensaje = primerMensaje || Date.parse(desde);
-    temporizador = setTimeout(disparar, ENTRE_DISPAROS_MS);
+    temporizador = setTimeout(disparar, REINTENTO_MS);
   }
 }
 
-export function anotarMensaje(ahora = Date.now()) {
+export function anotarMensaje(ahora = Date.now(), respuesta = false) {
   pendientes += 1;
   if (!primerMensaje) primerMensaje = ahora;
   if (temporizador) clearTimeout(temporizador);
   const tope = primerMensaje + ESPERA_MAX_MS - ahora;
-  temporizador = setTimeout(disparar, Math.max(0, Math.min(ESPERA_MS, tope)));
+  const espera = respuesta ? ESPERA_RESPUESTA_MS : ESPERA_MS;
+  temporizador = setTimeout(disparar, Math.max(0, Math.min(espera, tope)));
 }
 
 // Ruta Express. Responde 200 enseguida (Kapso exige respuesta en < 10 s).
 export function rutaRegistrador(req, res) {
   const secreto = process.env.KAPSO_REGISTRADOR_SECRET;
   if (!firmaValida(req.rawBody, req.get("X-Webhook-Signature"), secreto)) return res.status(401).end();
-  let deDelMar = 0;
-  for (const ev of eventosDe(req.body)) if (esDeDelMar(ev)) deDelMar += 1;
-  for (let i = 0; i < deDelMar; i++) anotarMensaje();
+  for (const ev of eventosDe(req.body)) if (esDeDelMar(ev)) anotarMensaje(Date.now(), esRespuesta(ev));
   return res.status(200).json({ ok: true });
 }
