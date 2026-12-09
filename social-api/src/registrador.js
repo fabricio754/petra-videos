@@ -77,7 +77,12 @@ async function disparar() {
   try {
     const r = await fetch(url, {
       method: "POST",
-      headers: { Authorization: `Bearer ${token}`, "anthropic-version": "2026-10-21", "Content-Type": "application/json" },
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "anthropic-version": process.env.REGISTRADOR_API_VERSION || "2023-06-01",
+        "anthropic-beta": process.env.REGISTRADOR_API_BETA || "experimental-cc-routine-2026-04-01",
+        "Content-Type": "application/json",
+      },
       body: JSON.stringify({ text: texto }),
     });
     if (!r.ok) {
