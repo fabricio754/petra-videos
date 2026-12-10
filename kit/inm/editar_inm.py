@@ -30,6 +30,10 @@ El trabajo trae:
               "limpia_sin_caja": como «limpia» (textos que cambian por toma, logo solo en el cierre) pero
                         SIN caja: letra blanca con borde y sombra, centrada arriba; subtítulos ~80 px.
                         La primera ficha (t0 = 0) debe ser operación + precio + barrio
+              "precio_3s": como «limpia_sin_caja» pero SIN los textos de arriba que cambian por toma: solo la
+                        primera ficha (operación + precio + barrio) desde el cuadro 0 hasta el seg. 3 (clave
+                        `precio_hasta`, 3.0 por defecto); después el cuerpo lleva solo subtítulos (80 px).
+                        El gancho sigue igual, con la caja menta. Logo solo en el cierre
   texto_corto (opcional, solo viral_tipico) texto fijo arriba, máx. 2 líneas con \n. Datos de Petra Agentes
 
 Pasos: montaje 1080x1920 a 30 fps con zoom suave por toma → logo, gancho, fichas y cierre (PNG de
@@ -47,6 +51,9 @@ VARIANTES = set((job.get("variante") or "").replace(" ", "").split("+")) - {""}
 VIRAL = "viral_tipico" in VARIANTES  # Fabricio, 10 dic 8:04 a. m.: «inspirado en los virales»
 if VIRAL:
     VARIANTES |= {"sin_logo"}
+PRECIO_3S = "precio_3s" in VARIANTES  # Fabricio, 10 dic 11:04 a. m.: «solo dejar la operación y el precio en los primeros 3 segundos»
+if PRECIO_3S:
+    VARIANTES |= {"limpia_sin_caja"}
 SIN_CAJA = "limpia_sin_caja" in VARIANTES  # Fabricio, 10 dic 10:53 a. m.: limpia pero sin caja, como los virales
 if SIN_CAJA:
     VARIANTES |= {"sin_logo"}
@@ -129,7 +136,10 @@ if VIRAL:
         corto = "\n".join(x for x in (lin1, lin2) if x).upper()
     if corto:
         capas.append((guardar(g.texto_corto(corto), "texto_corto"), 0, cie_t0, False))
-for k, fi in enumerate([] if VIRAL else job.get("fichas", [])):
+fichas = [] if VIRAL else job.get("fichas", [])
+if PRECIO_3S:  # solo operación + precio + barrio, los primeros segundos; nada que cambie por toma
+    fichas = [dict(fi, t1=min(fi["t1"], job.get("precio_hasta", 3.0))) for fi in fichas[:1] if fi["t0"] == 0]
+for k, fi in enumerate(fichas):
     t1 = min(fi["t1"], cie_t0)
     if t1 - fi["t0"] < 0.3:
         continue
