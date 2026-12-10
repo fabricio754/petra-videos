@@ -155,6 +155,23 @@ def ficha(rotulo, titulo, detalle="", cifra=False, y=330, icono=None):
     return img
 
 
+def dato_fijo(texto, y=242, alto=96):
+    """Variante «precio_fijo» (Estilista INM, prueba 9 dic 2026): píldora coral fija debajo del logo, desde
+    el cuadro 0 hasta el cierre, con la operación y el precio (ej. «ARRIENDO · $1.300.000»).
+    Evidencia: en 🎯 Virales INM 11 de 28 virales muestran el precio en los primeros 3 s y 9 lo dejan fijo
+    todo el video; la plantilla base lo muestra recién en la segunda ficha (~5 s)."""
+    img = lienzo()
+    d = ImageDraw.Draw(img)
+    f = fuente("black", round(alto * 0.56))
+    txt = texto.upper()
+    tw = d.textlength(txt, font=f)
+    pad = round(alto * 0.55)
+    x0 = round((W - tw) / 2 - pad)
+    d.rounded_rectangle((x0, y, W - x0, y + alto), radius=alto // 2, fill=CORAL + (255,))
+    d.text((W / 2, y + alto / 2 + 2), txt, font=f, fill=BLANCO, anchor="mm")
+    return sombra(img, radio=16, opacidad=150, dy=8)
+
+
 def boton_whatsapp(texto, y, ancho=860, alto=170):
     """Botón coral redondeado con el ícono de WhatsApp (como «¿Te cuento más?» de la referencia)."""
     img = lienzo()

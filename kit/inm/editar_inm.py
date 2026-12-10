@@ -19,7 +19,10 @@ El trabajo trae:
   subs_fin    (opcional) segundo desde el cual ya no hay subtítulos (por defecto, el inicio del cierre)
   musica      (opcional) mp3 con licencia; vol_musica (0.22 por defecto), baja sola cuando hay voz
   salida      ruta del video final
-  variante    (opcional) cambios de prueba A/B del Estilista INM (vacío = plantilla base)
+  variante    (opcional) cambios de prueba A/B del Estilista INM (vacío = plantilla base). Varias con «+».
+              · precio_fijo: píldora coral fija debajo del logo desde el cuadro 0 hasta el cierre con
+                operación + precio. Texto en `dato_fijo` del trabajo o, si falta, la primera ficha con
+                cifra=true («rótulo · título»). Las fichas bajan 110 px para no taparse.
 
 Pasos: montaje 1080x1920 a 30 fps con zoom suave por toma → logo, gancho, fichas y cierre (PNG de
 graficos_inm.py) → subtítulos palabra por palabra (activa en menta) → mezcla voz + música a -14 LUFS.
@@ -95,6 +98,13 @@ def guardar(img, nombre):
 
 
 capas.append((guardar(g.logo(), "logo"), 0, cie_t0, False))
+FICHA_Y = 330
+if "precio_fijo" in VARIANTES:
+    dato = job.get("dato_fijo") or next((f"{fi.get('rotulo', '')} · {fi['titulo']}" for fi in job.get("fichas", [])
+                                         if fi.get("cifra")), "")
+    if dato:
+        capas.append((guardar(g.dato_fijo(dato), "dato_fijo"), 0, cie_t0, False))
+        FICHA_Y = 440
 hook = job.get("gancho")
 if hook:
     capas.append((guardar(g.gancho(hook["texto"], hook.get("resaltar", [])), "gancho"), 0, hook["t1"], None))
@@ -102,7 +112,7 @@ for k, fi in enumerate(job.get("fichas", [])):
     t1 = min(fi["t1"], cie_t0)
     if t1 - fi["t0"] < 0.3:
         continue
-    img = g.ficha(fi.get("rotulo", ""), fi.get("titulo", ""), fi.get("detalle", ""), fi.get("cifra", False), icono=fi.get("icono"))
+    img = g.ficha(fi.get("rotulo", ""), fi.get("titulo", ""), fi.get("detalle", ""), fi.get("cifra", False), y=FICHA_Y, icono=fi.get("icono"))
     capas.append((guardar(img, f"ficha{k}"), fi["t0"], t1, True))
 capas.append((guardar(g.cierre(cie.get("titulo", "¿Te interesa?"), cie.get("sub", "Escríbenos y agenda tu visita")), "cierre"), cie_t0, total, False))
 
