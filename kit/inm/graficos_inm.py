@@ -155,6 +155,47 @@ def ficha(rotulo, titulo, detalle="", cifra=False, y=330, icono=None):
     return img
 
 
+def ficha_compacta(rotulo, titulo, detalle="", cifra=False, y=300, icono=None):
+    """Variante «ficha_compacta» (Estilista INM, 10 dic 2026): la misma ficha pero chica.
+    Letras más chicas, menos relleno y caja al ancho del texto (no de lado a lado), pegada a la
+    izquierda. Tapa ~6–8 % de la pantalla en vez de ~16–20 %. Mismos colores y niveles."""
+    img = lienzo()
+    d = ImageDraw.Draw(img)
+    f_r, f_t, f_d = fuente("black", 34), fuente("black", 72 if cifra else 64), fuente("bold", 38)
+    margen, pad, raya = 56, 28, 12
+    ancho_max = W - 2 * margen - 2 * pad - raya
+    lin_t = _envolver(d, titulo, f_t, ancho_max)
+    lin_d = _envolver(d, detalle, f_d, ancho_max) if detalle else []
+    ic_w = 40 if icono else 0
+    anchos = [d.textlength(rotulo.upper(), font=f_r) + (ic_w + 10 if icono else 0)]
+    anchos += [d.textlength(l, font=f_t) for l in lin_t] + [d.textlength(l, font=f_d) for l in lin_d]
+    ancho_caja = round(min(max(anchos), ancho_max) + 2 * pad + raya)
+    h_r, h_t, h_d = 44, round(f_t.size * 1.12), 48
+    alto = pad + h_r + h_t * len(lin_t) + (h_d * len(lin_d) if lin_d else 0) + pad - 8
+    caja = lienzo()
+    dc = ImageDraw.Draw(caja)
+    dc.rounded_rectangle((margen, y, margen + ancho_caja, y + alto), radius=30, fill=VERDE_OSCURO + (230,))
+    dc.rounded_rectangle((margen + 14, y + 20, margen + 22, y + alto - 20), radius=4, fill=MENTA + (255,))
+    img.alpha_composite(sombra(caja, radio=16, opacidad=120, dy=8))
+    d = ImageDraw.Draw(img)
+    x = margen + pad + raya
+    yy = y + pad - 8
+    if icono:
+        ic = Image.open(os.path.join(AQUI, "icons", icono + ".png")).convert("RGBA").resize((ic_w, ic_w), Image.LANCZOS)
+        img.alpha_composite(ic, (x, yy + 1))
+        d.text((x + ic_w + 10, yy), rotulo.upper(), font=f_r, fill=MENTA)
+    else:
+        d.text((x, yy), rotulo.upper(), font=f_r, fill=MENTA)
+    yy += h_r
+    for l in lin_t:
+        d.text((x, yy), l, font=f_t, fill=CORAL if cifra else BLANCO)
+        yy += h_t
+    for l in lin_d:
+        d.text((x, yy), l, font=f_d, fill=GRIS_CLARO)
+        yy += h_d
+    return img
+
+
 def boton_whatsapp(texto, y, ancho=860, alto=170):
     """Botón coral redondeado con el ícono de WhatsApp (como «¿Te cuento más?» de la referencia)."""
     img = lienzo()

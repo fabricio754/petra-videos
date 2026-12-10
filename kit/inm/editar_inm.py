@@ -19,7 +19,8 @@ El trabajo trae:
   subs_fin    (opcional) segundo desde el cual ya no hay subtítulos (por defecto, el inicio del cierre)
   musica      (opcional) mp3 con licencia; vol_musica (0.22 por defecto), baja sola cuando hay voz
   salida      ruta del video final
-  variante    (opcional) cambios de prueba A/B del Estilista INM (vacío = plantilla base)
+  variante    (opcional) cambios de prueba A/B del Estilista INM (vacío = plantilla base).
+              "ficha_compacta": la ficha de arriba sale chica, al ancho del texto (tapa ~7 % y no ~17 %)
 
 Pasos: montaje 1080x1920 a 30 fps con zoom suave por toma → logo, gancho, fichas y cierre (PNG de
 graficos_inm.py) → subtítulos palabra por palabra (activa en menta) → mezcla voz + música a -14 LUFS.
@@ -102,7 +103,8 @@ for k, fi in enumerate(job.get("fichas", [])):
     t1 = min(fi["t1"], cie_t0)
     if t1 - fi["t0"] < 0.3:
         continue
-    img = g.ficha(fi.get("rotulo", ""), fi.get("titulo", ""), fi.get("detalle", ""), fi.get("cifra", False), icono=fi.get("icono"))
+    hacer_ficha = g.ficha_compacta if "ficha_compacta" in VARIANTES else g.ficha  # prueba A/B del Estilista INM
+    img = hacer_ficha(fi.get("rotulo", ""), fi.get("titulo", ""), fi.get("detalle", ""), fi.get("cifra", False), icono=fi.get("icono"))
     capas.append((guardar(img, f"ficha{k}"), fi["t0"], t1, True))
 capas.append((guardar(g.cierre(cie.get("titulo", "¿Te interesa?"), cie.get("sub", "Escríbenos y agenda tu visita")), "cierre"), cie_t0, total, False))
 
