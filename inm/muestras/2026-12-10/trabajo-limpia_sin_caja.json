@@ -1,0 +1,99 @@
+{
+ "segmentos": [
+  {
+   "clip": "m48.mp4",
+   "inicio": 52.0,
+   "dur": 2.6
+  },
+  {
+   "clip": "m48.mp4",
+   "inicio": 25.0,
+   "dur": 2.6
+  },
+  {
+   "clip": "m48.mp4",
+   "inicio": 59.5,
+   "dur": 3.6
+  },
+  {
+   "clip": "m48.mp4",
+   "inicio": 112.5,
+   "dur": 1.6
+  },
+  {
+   "clip": "m48.mp4",
+   "inicio": 87.5,
+   "dur": 1.5
+  },
+  {
+   "clip": "m48.mp4",
+   "inicio": 64.0,
+   "dur": 2.7
+  },
+  {
+   "clip": "m48.mp4",
+   "inicio": 72.0,
+   "dur": 3.4
+  },
+  {
+   "clip": "m48.mp4",
+   "inicio": 67.5,
+   "dur": 5.5
+  }
+ ],
+ "voz": "audio de inm/muestras/2026-12-09/muestra-oficial.mp4 (mismo audio, sin cambios)",
+ "palabras": "../2026-12-09/palabras.json",
+ "gancho": {
+  "texto": "¿Arriendo en\nCiudad Bolívar?",
+  "resaltar": [
+   "Ciudad",
+   "Bolívar?"
+  ],
+  "t1": 2.5
+ },
+ "fichas": [
+  {
+   "t0": 0.0,
+   "t1": 6.8,
+   "rotulo": "",
+   "titulo": "Arriendo $1.300.000 · Ciudad Bolívar",
+   "detalle": "",
+   "cifra": true
+  },
+  {
+   "t0": 6.8,
+   "t1": 11.4,
+   "rotulo": "Estancia 70 Club Residencial",
+   "titulo": "Administración incluida",
+   "detalle": ""
+  },
+  {
+   "t0": 11.4,
+   "t1": 14.7,
+   "rotulo": "Piso 11",
+   "titulo": "2 habitaciones",
+   "detalle": "1 baño"
+  },
+  {
+   "t0": 14.7,
+   "t1": 17.0,
+   "rotulo": "Piso 11",
+   "titulo": "La vista",
+   "detalle": "Desde el balcón"
+  },
+  {
+   "t0": 17.0,
+   "t1": 20.0,
+   "rotulo": "Agenda tu visita",
+   "titulo": "Escríbenos",
+   "detalle": "WhatsApp 300 121 5868"
+  }
+ ],
+ "cierre": {
+  "titulo": "¿Te interesa?",
+  "sub": "Escríbenos y agenda tu visita",
+  "dur": 3.5
+ },
+ "variante": "limpia_sin_caja",
+ "salida": "muestra-limpia_sin_caja.mp4"
+}
