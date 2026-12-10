@@ -226,3 +226,35 @@ def cierre(titulo="¿Te interesa?", sub="Escríbenos y agenda tu visita", numero
         d.text((W / 2, 1080 + i * 78), l, font=f_s, fill=GRIS_CLARO, anchor="mm")
     img.alpha_composite(boton_whatsapp(numero, 1230))
     return img
+
+
+def _texto_viral(d, xy, txt, f, anchor="mm"):
+    """Letra blanca sin caja con borde oscuro fino, como la escriben los virales (TikTok/CapCut)."""
+    d.text(xy, txt, font=f, fill=BLANCO, anchor=anchor, stroke_width=max(3, round(f.size * 0.07)), stroke_fill=(0, 0, 0))
+
+
+def texto_corto(texto, y=300, tam=70):
+    """Variante «viral_tipico» (Estilista INM, 10 dic 2026): UN texto corto fijo arriba, blanco, sin caja,
+    centrado, máx. 2 líneas (\\n). Así lo ponen 6 de 15 virales Top (texto fijo todo el video, ~7–14 %).
+    Datos SIEMPRE de Petra Agentes."""
+    img = lienzo()
+    d = ImageDraw.Draw(img)
+    f = fuente("black", tam)
+    alto = round(tam * 1.2)
+    for i, l in enumerate(texto.split("\n")):
+        _texto_viral(d, (W / 2, y + i * alto + alto / 2), l, f)
+    return sombra(img, radio=10, opacidad=150, dy=4)
+
+
+def gancho_viral(texto, y_centro=0.47, tam=96):
+    """Variante «viral_tipico»: el gancho sin caja menta, blanco con borde oscuro, al centro (como los
+    virales que abren con una frase grande: maria.feria_, holy_homebrokers, abogadoinmobiliario)."""
+    img = lienzo()
+    d = ImageDraw.Draw(img)
+    f = fuente("black", tam)
+    lineas = texto.split("\n")
+    alto = round(tam * 1.2)
+    y0 = H * y_centro - alto * len(lineas) / 2
+    for i, l in enumerate(lineas):
+        _texto_viral(d, (W / 2, y0 + i * alto + alto / 2), l, f)
+    return sombra(img, radio=12, opacidad=150, dy=5)

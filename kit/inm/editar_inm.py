@@ -23,6 +23,11 @@ El trabajo trae:
               "ficha_compacta": la ficha de arriba sale chica, al ancho del texto (tapa ~7 % y no ~17 %)
               "limpia": ficha_compacta + sin logo arriba en el cuerpo (el logo sale solo en el cierre);
                         la ficha sube a donde estaba el logo
+              "viral_tipico": hecha desde cero con la forma del viral típico (15 virales Top, 10 dic):
+                        sin logo ni fichas en el cuerpo; UN texto corto fijo arriba (clave `texto_corto`,
+                        o sale de la ficha con cifra + la zona de la primera ficha); gancho blanco sin caja;
+                        subtítulos chicos al centro. El cierre con el WhatsApp no cambia
+  texto_corto (opcional, solo viral_tipico) texto fijo arriba, máx. 2 líneas con \n. Datos de Petra Agentes
 
 Pasos: montaje 1080x1920 a 30 fps con zoom suave por toma → logo, gancho, fichas y cierre (PNG de
 graficos_inm.py) → subtítulos palabra por palabra (activa en menta) → mezcla voz + música a -14 LUFS.
@@ -36,6 +41,9 @@ import graficos_inm as g  # noqa: E402
 job = json.load(open(sys.argv[1]))
 tmp = tempfile.mkdtemp(prefix="petra_inm_")
 VARIANTES = set((job.get("variante") or "").replace(" ", "").split("+")) - {""}
+VIRAL = "viral_tipico" in VARIANTES  # Fabricio, 10 dic 8:04 a. m.: «inspirado en los virales»
+if VIRAL:
+    VARIANTES |= {"sin_logo"}
 if "limpia" in VARIANTES:  # «limpia» = ficha_compacta + sin logo en el cuerpo (Fabricio, 10 dic 7:45 a. m.)
     VARIANTES |= {"ficha_compacta", "sin_logo"}
 
@@ -103,8 +111,19 @@ if "sin_logo" not in VARIANTES:  # en «limpia» el logo sale solo en el cierre
     capas.append((guardar(g.logo(), "logo"), 0, cie_t0, False))
 hook = job.get("gancho")
 if hook:
-    capas.append((guardar(g.gancho(hook["texto"], hook.get("resaltar", [])), "gancho"), 0, hook["t1"], None))
-for k, fi in enumerate(job.get("fichas", [])):
+    img_g = g.gancho_viral(hook["texto"]) if VIRAL else g.gancho(hook["texto"], hook.get("resaltar", []))
+    capas.append((guardar(img_g, "gancho"), 0, hook["t1"], None))
+if VIRAL:
+    corto = job.get("texto_corto")
+    if not corto:  # sale de los datos del trabajo (que vienen de Petra Agentes): operación + precio / zona
+        fis = job.get("fichas", [])
+        cif = next((f for f in fis if f.get("cifra")), None)
+        lin1 = f"{cif['rotulo']} {cif['titulo']}" if cif else (fis[0]["titulo"] if fis else "")
+        lin2 = fis[0].get("detalle", "") if fis else ""
+        corto = "\n".join(x for x in (lin1, lin2) if x).upper()
+    if corto:
+        capas.append((guardar(g.texto_corto(corto), "texto_corto"), 0, cie_t0, False))
+for k, fi in enumerate([] if VIRAL else job.get("fichas", [])):
     t1 = min(fi["t1"], cie_t0)
     if t1 - fi["t0"] < 0.3:
         continue
@@ -171,6 +190,9 @@ for k, cw in enumerate(chunks):
                 partes.append(t)
         entrada = "{\\fad(60,0)}" if j == 0 else ""
         ev.append(f"Dialogue: 0,{ts(w0)},{ts(w1)},Sub,,0,0,0,," + entrada + " ".join(partes))
+# viral_tipico: subtítulos chicos (~68 px, como los virales) al centro (y ≈ 60 %), borde negro fino
+estilo_sub = ("Nunito Black,68,&H00FFFFFF,&H00FFFFFF,&H00000000,&H96000000,0,0,0,0,100,100,0,0,1,5,2,2,60,60,760,1"
+              if VIRAL else "Nunito Black,104,&H00FFFFFF,&H00FFFFFF,&H00181D0B,&H96000000,0,0,0,0,100,100,0,0,1,9,4,2,60,60,500,1")
 ass = f"{tmp}/subs.ass"
 open(ass, "w").write("""[Script Info]
 ScriptType: v4.00+
@@ -179,7 +201,7 @@ PlayResY: 1920
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Sub,Nunito Black,104,&H00FFFFFF,&H00FFFFFF,&H00181D0B,&H96000000,0,0,0,0,100,100,0,0,1,9,4,2,60,60,500,1
+Style: Sub,""" + estilo_sub + """
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
