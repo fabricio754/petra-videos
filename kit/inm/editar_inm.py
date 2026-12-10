@@ -21,6 +21,8 @@ El trabajo trae:
   salida      ruta del video final
   variante    (opcional) cambios de prueba A/B del Estilista INM (vacío = plantilla base).
               "ficha_compacta": la ficha de arriba sale chica, al ancho del texto (tapa ~7 % y no ~17 %)
+              "limpia": ficha_compacta + sin logo arriba en el cuerpo (el logo sale solo en el cierre);
+                        la ficha sube a donde estaba el logo
 
 Pasos: montaje 1080x1920 a 30 fps con zoom suave por toma → logo, gancho, fichas y cierre (PNG de
 graficos_inm.py) → subtítulos palabra por palabra (activa en menta) → mezcla voz + música a -14 LUFS.
@@ -34,6 +36,8 @@ import graficos_inm as g  # noqa: E402
 job = json.load(open(sys.argv[1]))
 tmp = tempfile.mkdtemp(prefix="petra_inm_")
 VARIANTES = set((job.get("variante") or "").replace(" ", "").split("+")) - {""}
+if "limpia" in VARIANTES:  # «limpia» = ficha_compacta + sin logo en el cuerpo (Fabricio, 10 dic 7:45 a. m.)
+    VARIANTES |= {"ficha_compacta", "sin_logo"}
 
 
 def run(cmd):
@@ -95,7 +99,8 @@ def guardar(img, nombre):
     return p
 
 
-capas.append((guardar(g.logo(), "logo"), 0, cie_t0, False))
+if "sin_logo" not in VARIANTES:  # en «limpia» el logo sale solo en el cierre
+    capas.append((guardar(g.logo(), "logo"), 0, cie_t0, False))
 hook = job.get("gancho")
 if hook:
     capas.append((guardar(g.gancho(hook["texto"], hook.get("resaltar", [])), "gancho"), 0, hook["t1"], None))
@@ -104,7 +109,8 @@ for k, fi in enumerate(job.get("fichas", [])):
     if t1 - fi["t0"] < 0.3:
         continue
     hacer_ficha = g.ficha_compacta if "ficha_compacta" in VARIANTES else g.ficha  # prueba A/B del Estilista INM
-    img = hacer_ficha(fi.get("rotulo", ""), fi.get("titulo", ""), fi.get("detalle", ""), fi.get("cifra", False), icono=fi.get("icono"))
+    extra = {"y": 170} if "sin_logo" in VARIANTES else {}  # sin logo, la ficha sube (fuera de la barra de la app)
+    img = hacer_ficha(fi.get("rotulo", ""), fi.get("titulo", ""), fi.get("detalle", ""), fi.get("cifra", False), icono=fi.get("icono"), **extra)
     capas.append((guardar(img, f"ficha{k}"), fi["t0"], t1, True))
 capas.append((guardar(g.cierre(cie.get("titulo", "¿Te interesa?"), cie.get("sub", "Escríbenos y agenda tu visita")), "cierre"), cie_t0, total, False))
 
