@@ -227,6 +227,80 @@ async function medirAudio(file) {
   }
 }
 
+// «Oído» del Cazador y el Desarmador: ElevenLabs (Scribe) escucha el audio y marca voz + sonidos
+// ((música), (risas), (golpe)…) con tiempos, y ffmpeg mide el volumen segundo a segundo.
+// El audio se manda solo a ElevenLabs y no se guarda. Costo ~0,4 USD por hora de audio (un video de 30 s ≈ 0,003 USD).
+const ELEVEN_STT = "https://api.elevenlabs.io/v1/speech-to-text";
+
+async function volumenPorSegundo(file, dur) {
+  // ebur128 da el volumen percibido (LUFS) cada 0,1 s; nos quedamos con uno por segundo (hasta 60 s).
+  const { stderr } = await run(ffmpegPath, ["-hide_banner", "-loglevel", "verbose", "-t", "60", "-i", file, "-vn", "-af", "ebur128=framelog=verbose", "-f", "null", "-"]);
+  const porSeg = new Map();
+  for (const m of stderr.matchAll(/t:\s*([\d.]+)\s+TARGET:[^M]*M:\s*(-?[\d.]+)/g)) {
+    const seg = Math.floor(parseFloat(m[1]) - 0.05);
+    const v = parseFloat(m[2]);
+    if (seg >= 0 && seg < Math.ceil(dur) && (!porSeg.has(seg) || v > porSeg.get(seg))) porSeg.set(seg, v);
+  }
+  if (!porSeg.size) return null;
+  const vals = [...porSeg.entries()].sort((a, b) => a[0] - b[0]);
+  const sonando = vals.map(([, v]) => v).filter((v) => v > -50).sort((a, b) => a - b);
+  const mediana = sonando.length ? sonando[Math.floor(sonando.length / 2)] : -70;
+  const picos = vals.filter(([, v]) => v > mediana + 4).map(([s]) => `${s}s`);
+  const silencios = vals.filter(([, v]) => v < -50).map(([s]) => `${s}s`);
+  return {
+    curva_lufs: vals.map(([s, v]) => `${s}s ${v < -70 ? "silencio" : Math.round(v)}`).join(" · "),
+    picos: picos.length ? picos.join(", ") : "sin picos claros",
+    silencios: silencios.length ? silencios.join(", ") : "ninguno",
+  };
+}
+
+async function escucharAudio(file, dur, dir) {
+  const out = path.join(dir, "audio.mp3");
+  try {
+    await run(ffmpegPath, ["-loglevel", "error", "-i", file, "-t", "180", "-vn", "-ac", "1", "-ar", "22050", "-c:a", "libmp3lame", "-b:a", "64k", "-y", out]);
+  } catch {
+    return { estado: "el video no tiene audio" };
+  }
+  const res = { volumen_por_segundo: await volumenPorSegundo(file, dur).catch(() => null) ?? "no se pudo medir" };
+  const key = process.env.ELEVENLABS_API_KEY;
+  if (!key) return { ...res, sonidos: "Falta ELEVENLABS_API_KEY en Render (la pone Fabricio): por ahora solo hay volumen." };
+  try {
+    const form = new FormData();
+    form.append("model_id", "scribe_v2");
+    form.append("tag_audio_events", "true");
+    form.append("timestamps_granularity", "word");
+    form.append("diarize", "true");
+    form.append("file", new Blob([await readFile(out)], { type: "audio/mpeg" }), "audio.mp3");
+    const r = await fetch(ELEVEN_STT, { method: "POST", headers: { "xi-api-key": key }, body: form, signal: AbortSignal.timeout(60_000) });
+    if (!r.ok) throw new Error(`${r.status} ${(await r.text()).slice(0, 200)}`);
+    const j = await r.json();
+    const palabras = (j.words ?? []).filter((w) => w.type === "word");
+    const eventos = (j.words ?? []).filter((w) => w.type === "audio_event");
+    const f = (t) => Math.round((t ?? 0) * 10) / 10;
+    // Voz en frases cortas con tiempo de inicio (corta en pausas > 0,6 s o cambio de quien habla).
+    const frases = [];
+    for (const w of palabras) {
+      const ult = frases.at(-1);
+      if (ult && w.start - ult.fin <= 0.6 && w.speaker_id === ult.quien) { ult.texto += " " + w.text; ult.fin = w.end; }
+      else frases.push({ ini: w.start, fin: w.end, quien: w.speaker_id, texto: w.text });
+    }
+    const hablantes = new Set(palabras.map((w) => w.speaker_id).filter(Boolean)).size;
+    const tVoz = palabras.reduce((a, w) => a + Math.max(0, (w.end ?? 0) - (w.start ?? 0)), 0);
+    const primera = palabras[0];
+    return {
+      ...res,
+      sonidos: eventos.length ? eventos.map((e) => `${f(e.start)}–${f(e.end)} s ${e.text}`).join(" · ") : "ElevenLabs no marcó sonidos aparte de la voz",
+      voz: frases.length ? frases.map((x) => `${f(x.ini)} s${hablantes > 1 ? ` [${x.quien}]` : ""}: ${x.texto}`).join("\n") : "sin voz",
+      primera_palabra_s: primera ? f(primera.start) : null,
+      palabras_por_segundo: tVoz > 1 ? Math.round((palabras.length / tVoz) * 10) / 10 : null,
+      personas_que_hablan: hablantes || (palabras.length ? 1 : 0),
+      idioma: j.language_code ?? null,
+    };
+  } catch (e) {
+    return { ...res, sonidos: `ElevenLabs falló (${e.message}); usa transcripcion y audio_inicio` };
+  }
+}
+
 // Los cuadros se mandan por partes a tamaño completo: la respuesta tiene un tope y antes se perdía el final.
 // Cada parte se guarda en memoria 15 min para que pedir la siguiente no vuelva a bajar el video.
 const cache = new Map();
@@ -264,6 +338,7 @@ export async function verVideo({ url, max_cuadros = 20, parte = 1 }) {
     const ts = moments(dur, Math.min(Math.max(max_cuadros, 6), 30));
     const cancionPendiente = reconocerCancion(file, dur, dir).catch(() => null);
     const audioInicio = await medirAudio(file);
+    const oidoPendiente = escucharAudio(file, dur, dir).catch((e) => ({ estado: `no se pudo escuchar: ${e.message}` }));
     const frames = [];
     for (const [i, t] of ts.entries()) {
       const out = path.join(dir, `f${i}.jpg`);
@@ -291,11 +366,12 @@ export async function verVideo({ url, max_cuadros = 20, parte = 1 }) {
       musica_segun_la_red: meta.musica ?? "la red no informa la canción",
       cancion_reconocida: (await cancionPendiente) ?? "no se pudo revisar",
       audio_inicio: audioInicio,
+      audio_escuchado: await oidoPendiente,
       duracion_s: Math.round(dur * 10) / 10, fecha_publicacion: meta.fecha, texto_publicacion: meta.texto,
       transcripcion: meta.transcripcion ?? "sin transcripción (el video no tiene voz o no se pudo transcribir); lee el texto en pantalla de los cuadros",
       cuadros: ts.map((t) => `${t}s`).join(", "),
       partes_de_cuadros: partes.length,
-      nota: "Mira cada cuadro tú mismo. Los primeros (0–3 s) son el gancho." + (partes.length > 1 ? ` Los cuadros vienen en ${partes.length} partes: pide todas antes de describir el video.` : ""),
+      nota: "Mira cada cuadro tú mismo. Los primeros (0–3 s) son el gancho. audio_escuchado es el oído: sonidos con tiempos (música, risas, efectos), la voz por frases y el volumen segundo a segundo; úsalo para el gancho auditivo." + (partes.length > 1 ? ` Los cuadros vienen en ${partes.length} partes: pide todas antes de describir el video.` : ""),
     };
     const entry = { info, partes, expira: Date.now() + CACHE_MS };
     cache.set(clave, entry);
