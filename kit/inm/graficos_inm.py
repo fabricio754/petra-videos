@@ -258,3 +258,32 @@ def gancho_viral(texto, y_centro=0.47, tam=96):
     for i, l in enumerate(lineas):
         _texto_viral(d, (W / 2, y0 + i * alto + alto / 2), l, f)
     return sombra(img, radio=12, opacidad=150, dy=5)
+
+
+def ficha_sin_caja(rotulo, titulo, detalle="", cifra=False, y=170, icono=None):
+    """Variante «limpia_sin_caja» (Estilista INM, 10 dic 2026, pedido de Fabricio 10:53 a. m.):
+    los mismos textos que cambian por toma de «limpia», pero SIN tarjeta ni caja oscura: letra blanca
+    con borde negro y sombra, centrada arriba, como la escriben los virales (13 de 15 sin caja).
+    Rótulo chico / título grande / detalle chico; todos blancos. Si el título no cabe en una línea,
+    se parte primero en « · » (p. ej. «Arriendo $1.300.000 · Ciudad Bolívar»)."""
+    img = lienzo()
+    d = ImageDraw.Draw(img)
+    f_r, f_t, f_d = fuente("black", 40), fuente("black", 74 if cifra else 70), fuente("extrabold", 46)
+    ancho_max = W - 2 * 70
+    lin_t = []
+    for parte in (titulo.split(" · ") if d.textlength(titulo, font=f_t) > ancho_max else [titulo]):
+        lin_t += _envolver(d, parte, f_t, ancho_max)
+    lin_d = _envolver(d, detalle, f_d, ancho_max) if detalle else []
+    yy = y
+    if rotulo:
+        _texto_viral(d, (W / 2, yy), rotulo.upper(), f_r, anchor="mt")
+        yy += 54
+    for l in lin_t:
+        _texto_viral(d, (W / 2, yy), l, f_t, anchor="mt")
+        yy += round(f_t.size * 1.14)
+    if lin_d:
+        yy += 6
+        for l in lin_d:
+            _texto_viral(d, (W / 2, yy), l, f_d, anchor="mt")
+            yy += 58
+    return sombra(img, radio=10, opacidad=160, dy=4)

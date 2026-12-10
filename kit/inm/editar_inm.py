@@ -27,6 +27,9 @@ El trabajo trae:
                         sin logo ni fichas en el cuerpo; UN texto corto fijo arriba (clave `texto_corto`,
                         o sale de la ficha con cifra + la zona de la primera ficha); gancho blanco sin caja;
                         subtítulos chicos al centro. El cierre con el WhatsApp no cambia
+              "limpia_sin_caja": como «limpia» (textos que cambian por toma, logo solo en el cierre) pero
+                        SIN caja: letra blanca con borde y sombra, centrada arriba; subtítulos ~80 px.
+                        La primera ficha (t0 = 0) debe ser operación + precio + barrio
   texto_corto (opcional, solo viral_tipico) texto fijo arriba, máx. 2 líneas con \n. Datos de Petra Agentes
 
 Pasos: montaje 1080x1920 a 30 fps con zoom suave por toma → logo, gancho, fichas y cierre (PNG de
@@ -43,6 +46,9 @@ tmp = tempfile.mkdtemp(prefix="petra_inm_")
 VARIANTES = set((job.get("variante") or "").replace(" ", "").split("+")) - {""}
 VIRAL = "viral_tipico" in VARIANTES  # Fabricio, 10 dic 8:04 a. m.: «inspirado en los virales»
 if VIRAL:
+    VARIANTES |= {"sin_logo"}
+SIN_CAJA = "limpia_sin_caja" in VARIANTES  # Fabricio, 10 dic 10:53 a. m.: limpia pero sin caja, como los virales
+if SIN_CAJA:
     VARIANTES |= {"sin_logo"}
 if "limpia" in VARIANTES:  # «limpia» = ficha_compacta + sin logo en el cuerpo (Fabricio, 10 dic 7:45 a. m.)
     VARIANTES |= {"ficha_compacta", "sin_logo"}
@@ -127,7 +133,8 @@ for k, fi in enumerate([] if VIRAL else job.get("fichas", [])):
     t1 = min(fi["t1"], cie_t0)
     if t1 - fi["t0"] < 0.3:
         continue
-    hacer_ficha = g.ficha_compacta if "ficha_compacta" in VARIANTES else g.ficha  # prueba A/B del Estilista INM
+    hacer_ficha = (g.ficha_sin_caja if SIN_CAJA else g.ficha_compacta if "ficha_compacta" in VARIANTES
+                   else g.ficha)  # prueba A/B del Estilista INM
     extra = {"y": 170} if "sin_logo" in VARIANTES else {}  # sin logo, la ficha sube (fuera de la barra de la app)
     img = hacer_ficha(fi.get("rotulo", ""), fi.get("titulo", ""), fi.get("detalle", ""), fi.get("cifra", False), icono=fi.get("icono"), **extra)
     capas.append((guardar(img, f"ficha{k}"), fi["t0"], t1, True))
@@ -191,8 +198,11 @@ for k, cw in enumerate(chunks):
         entrada = "{\\fad(60,0)}" if j == 0 else ""
         ev.append(f"Dialogue: 0,{ts(w0)},{ts(w1)},Sub,,0,0,0,," + entrada + " ".join(partes))
 # viral_tipico: subtítulos chicos (~68 px, como los virales) al centro (y ≈ 60 %), borde negro fino
-estilo_sub = ("Nunito Black,68,&H00FFFFFF,&H00FFFFFF,&H00000000,&H96000000,0,0,0,0,100,100,0,0,1,5,2,2,60,60,760,1"
-              if VIRAL else "Nunito Black,104,&H00FFFFFF,&H00FFFFFF,&H00181D0B,&H96000000,0,0,0,0,100,100,0,0,1,9,4,2,60,60,500,1")
+# viral_tipico y limpia_sin_caja: ~80 px (Fabricio, 10 dic 10:53 a. m.: en viral_tipico quedaron chicos)
+estilo_sub = ("Nunito Black,80,&H00FFFFFF,&H00FFFFFF,&H00000000,&H96000000,0,0,0,0,100,100,0,0,1,6,2,2,60,60,760,1"
+              if VIRAL else
+              "Nunito Black,80,&H00FFFFFF,&H00FFFFFF,&H00000000,&H96000000,0,0,0,0,100,100,0,0,1,7,3,2,60,60,500,1"
+              if SIN_CAJA else "Nunito Black,104,&H00FFFFFF,&H00FFFFFF,&H00181D0B,&H96000000,0,0,0,0,100,100,0,0,1,9,4,2,60,60,500,1")
 ass = f"{tmp}/subs.ass"
 open(ass, "w").write("""[Script Info]
 ScriptType: v4.00+
