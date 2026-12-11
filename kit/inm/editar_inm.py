@@ -19,7 +19,8 @@ El trabajo trae:
   subs_fin    (opcional) segundo desde el cual ya no hay subtítulos (por defecto, el inicio del cierre)
   musica      (opcional) mp3 con licencia; vol_musica (0.22 por defecto), baja sola cuando hay voz
   salida      ruta del video final
-  variante    (opcional) cambios de prueba A/B del Estilista INM (vacío = plantilla base).
+  variante    (opcional) cambios de prueba A/B del Estilista INM. Vacío = plantilla OFICIAL «precio_3s»
+              (desde el 10 dic 2026). "base" = la plantilla vieja del 5 dic (logo + fichas oscuras).
               "ficha_compacta": la ficha de arriba sale chica, al ancho del texto (tapa ~7 % y no ~17 %)
               "limpia": ficha_compacta + sin logo arriba en el cuerpo (el logo sale solo en el cierre);
                         la ficha sube a donde estaba el logo
@@ -48,6 +49,11 @@ import graficos_inm as g  # noqa: E402
 job = json.load(open(sys.argv[1]))
 tmp = tempfile.mkdtemp(prefix="petra_inm_")
 VARIANTES = set((job.get("variante") or "").replace(" ", "").split("+")) - {""}
+# Plantilla oficial desde el 10 dic 2026 7:09 p. m. (Fabricio eligió «precio_3s»): sin variante = precio_3s.
+# La plantilla vieja (logo arriba + fichas oscuras) queda solo con "variante": "base".
+if not VARIANTES:
+    VARIANTES = {"precio_3s"}
+VARIANTES.discard("base")
 VIRAL = "viral_tipico" in VARIANTES  # Fabricio, 10 dic 8:04 a. m.: «inspirado en los virales»
 if VIRAL:
     VARIANTES |= {"sin_logo"}
@@ -196,6 +202,7 @@ for k, cw in enumerate(chunks):
     for j, w in enumerate(cw):
         w0 = a if j == 0 else w["start"]
         w1 = cw[j + 1]["start"] if j + 1 < len(cw) else b
+        w0, w1 = min(w0, fin), min(w1, fin)  # nada de subtítulos encima del cierre (10 dic: «300 121 5868» tapaba el botón)
         if w1 <= w0:
             continue
         partes = []
