@@ -42,4 +42,5 @@ Colores: verde oscuro `#0B1D18`, menta `#7EE2B8`, coral `#FF754C`, blanco. Letra
 - Muralla: nada de Soy Petra, Del Mar ni su número. El único WhatsApp es 300 121 5868.
 - Nada de música con derechos ni marcas ajenas.
 - Revisa que la toma no tenga franjas negras (algunos videos de celular las traen al girar).
-- `variante`: reservada para las pruebas A/B del Estilista INM (vacía = plantilla base).
+- `variante`: vacía = plantilla **oficial «precio_3s»** (Fabricio, 10 dic 2026 7:09 p. m.): logo solo en el cierre, gancho con caja menta, la **primera ficha** (que debe tener `t0: 0`: operación + precio + barrio; en un video de conjunto sin precio, nombre del conjunto + barrio) se ve solo hasta el seg. 3 (`precio_hasta`), y después el cuerpo lleva solo subtítulos de 80 px. `"base"` = la plantilla vieja del 5 dic (logo arriba + fichas oscuras que cambian por toma). Otras claves (`viral_tipico`, `limpia`, …) son pruebas A/B del Estilista INM.
+- Los subtítulos nunca pasan al cierre (se cortan en `subs_fin` o en el inicio del cierre).

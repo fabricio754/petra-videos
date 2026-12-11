@@ -19,7 +19,23 @@ El trabajo trae:
   subs_fin    (opcional) segundo desde el cual ya no hay subtítulos (por defecto, el inicio del cierre)
   musica      (opcional) mp3 con licencia; vol_musica (0.22 por defecto), baja sola cuando hay voz
   salida      ruta del video final
-  variante    (opcional) cambios de prueba A/B del Estilista INM (vacío = plantilla base)
+  variante    (opcional) cambios de prueba A/B del Estilista INM. Vacío = plantilla OFICIAL «precio_3s»
+              (desde el 10 dic 2026). "base" = la plantilla vieja del 5 dic (logo + fichas oscuras).
+              "ficha_compacta": la ficha de arriba sale chica, al ancho del texto (tapa ~7 % y no ~17 %)
+              "limpia": ficha_compacta + sin logo arriba en el cuerpo (el logo sale solo en el cierre);
+                        la ficha sube a donde estaba el logo
+              "viral_tipico": hecha desde cero con la forma del viral típico (15 virales Top, 10 dic):
+                        sin logo ni fichas en el cuerpo; UN texto corto fijo arriba (clave `texto_corto`,
+                        o sale de la ficha con cifra + la zona de la primera ficha); gancho blanco sin caja;
+                        subtítulos chicos al centro. El cierre con el WhatsApp no cambia
+              "limpia_sin_caja": como «limpia» (textos que cambian por toma, logo solo en el cierre) pero
+                        SIN caja: letra blanca con borde y sombra, centrada arriba; subtítulos ~80 px.
+                        La primera ficha (t0 = 0) debe ser operación + precio + barrio
+              "precio_3s": como «limpia_sin_caja» pero SIN los textos de arriba que cambian por toma: solo la
+                        primera ficha (operación + precio + barrio) desde el cuadro 0 hasta el seg. 3 (clave
+                        `precio_hasta`, 3.0 por defecto); después el cuerpo lleva solo subtítulos (80 px).
+                        El gancho sigue igual, con la caja menta. Logo solo en el cierre
+  texto_corto (opcional, solo viral_tipico) texto fijo arriba, máx. 2 líneas con \n. Datos de Petra Agentes
 
 Pasos: montaje 1080x1920 a 30 fps con zoom suave por toma → logo, gancho, fichas y cierre (PNG de
 graficos_inm.py) → subtítulos palabra por palabra (activa en menta) → mezcla voz + música a -14 LUFS.
@@ -33,6 +49,22 @@ import graficos_inm as g  # noqa: E402
 job = json.load(open(sys.argv[1]))
 tmp = tempfile.mkdtemp(prefix="petra_inm_")
 VARIANTES = set((job.get("variante") or "").replace(" ", "").split("+")) - {""}
+# Plantilla oficial desde el 10 dic 2026 7:09 p. m. (Fabricio eligió «precio_3s»): sin variante = precio_3s.
+# La plantilla vieja (logo arriba + fichas oscuras) queda solo con "variante": "base".
+if not VARIANTES:
+    VARIANTES = {"precio_3s"}
+VARIANTES.discard("base")
+VIRAL = "viral_tipico" in VARIANTES  # Fabricio, 10 dic 8:04 a. m.: «inspirado en los virales»
+if VIRAL:
+    VARIANTES |= {"sin_logo"}
+PRECIO_3S = "precio_3s" in VARIANTES  # Fabricio, 10 dic 11:04 a. m.: «solo dejar la operación y el precio en los primeros 3 segundos»
+if PRECIO_3S:
+    VARIANTES |= {"limpia_sin_caja"}
+SIN_CAJA = "limpia_sin_caja" in VARIANTES  # Fabricio, 10 dic 10:53 a. m.: limpia pero sin caja, como los virales
+if SIN_CAJA:
+    VARIANTES |= {"sin_logo"}
+if "limpia" in VARIANTES:  # «limpia» = ficha_compacta + sin logo en el cuerpo (Fabricio, 10 dic 7:45 a. m.)
+    VARIANTES |= {"ficha_compacta", "sin_logo"}
 
 
 def run(cmd):
@@ -94,15 +126,33 @@ def guardar(img, nombre):
     return p
 
 
-capas.append((guardar(g.logo(), "logo"), 0, cie_t0, False))
+if "sin_logo" not in VARIANTES:  # en «limpia» el logo sale solo en el cierre
+    capas.append((guardar(g.logo(), "logo"), 0, cie_t0, False))
 hook = job.get("gancho")
 if hook:
-    capas.append((guardar(g.gancho(hook["texto"], hook.get("resaltar", [])), "gancho"), 0, hook["t1"], None))
-for k, fi in enumerate(job.get("fichas", [])):
+    img_g = g.gancho_viral(hook["texto"]) if VIRAL else g.gancho(hook["texto"], hook.get("resaltar", []))
+    capas.append((guardar(img_g, "gancho"), 0, hook["t1"], None))
+if VIRAL:
+    corto = job.get("texto_corto")
+    if not corto:  # sale de los datos del trabajo (que vienen de Petra Agentes): operación + precio / zona
+        fis = job.get("fichas", [])
+        cif = next((f for f in fis if f.get("cifra")), None)
+        lin1 = f"{cif['rotulo']} {cif['titulo']}" if cif else (fis[0]["titulo"] if fis else "")
+        lin2 = fis[0].get("detalle", "") if fis else ""
+        corto = "\n".join(x for x in (lin1, lin2) if x).upper()
+    if corto:
+        capas.append((guardar(g.texto_corto(corto), "texto_corto"), 0, cie_t0, False))
+fichas = [] if VIRAL else job.get("fichas", [])
+if PRECIO_3S:  # solo operación + precio + barrio, los primeros segundos; nada que cambie por toma
+    fichas = [dict(fi, t1=min(fi["t1"], job.get("precio_hasta", 3.0))) for fi in fichas[:1] if fi["t0"] == 0]
+for k, fi in enumerate(fichas):
     t1 = min(fi["t1"], cie_t0)
     if t1 - fi["t0"] < 0.3:
         continue
-    img = g.ficha(fi.get("rotulo", ""), fi.get("titulo", ""), fi.get("detalle", ""), fi.get("cifra", False), icono=fi.get("icono"))
+    hacer_ficha = (g.ficha_sin_caja if SIN_CAJA else g.ficha_compacta if "ficha_compacta" in VARIANTES
+                   else g.ficha)  # prueba A/B del Estilista INM
+    extra = {"y": 170} if "sin_logo" in VARIANTES else {}  # sin logo, la ficha sube (fuera de la barra de la app)
+    img = hacer_ficha(fi.get("rotulo", ""), fi.get("titulo", ""), fi.get("detalle", ""), fi.get("cifra", False), icono=fi.get("icono"), **extra)
     capas.append((guardar(img, f"ficha{k}"), fi["t0"], t1, True))
 capas.append((guardar(g.cierre(cie.get("titulo", "¿Te interesa?"), cie.get("sub", "Escríbenos y agenda tu visita")), "cierre"), cie_t0, total, False))
 
@@ -152,6 +202,7 @@ for k, cw in enumerate(chunks):
     for j, w in enumerate(cw):
         w0 = a if j == 0 else w["start"]
         w1 = cw[j + 1]["start"] if j + 1 < len(cw) else b
+        w0, w1 = min(w0, fin), min(w1, fin)  # nada de subtítulos encima del cierre (10 dic: «300 121 5868» tapaba el botón)
         if w1 <= w0:
             continue
         partes = []
@@ -163,6 +214,12 @@ for k, cw in enumerate(chunks):
                 partes.append(t)
         entrada = "{\\fad(60,0)}" if j == 0 else ""
         ev.append(f"Dialogue: 0,{ts(w0)},{ts(w1)},Sub,,0,0,0,," + entrada + " ".join(partes))
+# viral_tipico: subtítulos chicos (~68 px, como los virales) al centro (y ≈ 60 %), borde negro fino
+# viral_tipico y limpia_sin_caja: ~80 px (Fabricio, 10 dic 10:53 a. m.: en viral_tipico quedaron chicos)
+estilo_sub = ("Nunito Black,80,&H00FFFFFF,&H00FFFFFF,&H00000000,&H96000000,0,0,0,0,100,100,0,0,1,6,2,2,60,60,760,1"
+              if VIRAL else
+              "Nunito Black,80,&H00FFFFFF,&H00FFFFFF,&H00000000,&H96000000,0,0,0,0,100,100,0,0,1,7,3,2,60,60,500,1"
+              if SIN_CAJA else "Nunito Black,104,&H00FFFFFF,&H00FFFFFF,&H00181D0B,&H96000000,0,0,0,0,100,100,0,0,1,9,4,2,60,60,500,1")
 ass = f"{tmp}/subs.ass"
 open(ass, "w").write("""[Script Info]
 ScriptType: v4.00+
@@ -171,7 +228,7 @@ PlayResY: 1920
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Sub,Nunito Black,104,&H00FFFFFF,&H00FFFFFF,&H00181D0B,&H96000000,0,0,0,0,100,100,0,0,1,9,4,2,60,60,500,1
+Style: Sub,""" + estilo_sub + """
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
