@@ -44,3 +44,16 @@ Colores: verde oscuro `#0B1D18`, menta `#7EE2B8`, coral `#FF754C`, blanco. Letra
 - Revisa que la toma no tenga franjas negras (algunos videos de celular las traen al girar).
 - `variante`: vacía = plantilla **oficial «precio_3s»** (Fabricio, 10 dic 2026 7:09 p. m.): logo solo en el cierre, gancho con caja menta, la **primera ficha** (que debe tener `t0: 0`: operación + precio + barrio; en un video de conjunto sin precio, nombre del conjunto + barrio) se ve solo hasta el seg. 3 (`precio_hasta`), y después el cuerpo lleva solo subtítulos de 80 px. `"base"` = la plantilla vieja del 5 dic (logo arriba + fichas oscuras que cambian por toma). Otras claves (`viral_tipico`, `limpia`, …) son pruebas A/B del Estilista INM.
 - Los subtítulos nunca pasan al cierre (se cortan en `subs_fin` o en el inicio del cierre).
+
+## Plantilla «Revelación» (`revelacion.py`) · aprobada por Fabricio 11 dic 2026
+
+Toma de 5 s para mostrar «así se vería amoblado»: parte de la foto real (mejorada) y un barrido diagonal de luz revela la versión amoblada con IA, con acercamiento lento.
+
+```
+python3 kit/inm/revelacion.py --antes real.jpg --despues amoblada.jpg --salida revelacion.mp4
+```
+
+- «después» se alinea solo sobre «antes» (no salta el cuarto). `--sin-alinear` si ya vienen alineadas.
+- Sale del tamaño de «antes», 30 fps, sin audio. El Editor la mete como una toma más.
+- **Siempre** con la etiqueta en pantalla «Amoblado con IA, de referencia» mientras se vea lo amoblado.
+- La foto amoblada debe respetar el espacio real (mismo tamaño, ventanas, piso y lámparas); si inventa cosas, no se usa.
