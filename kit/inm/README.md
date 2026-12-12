@@ -57,3 +57,8 @@ python3 kit/inm/revelacion.py --antes real.jpg --despues amoblada.jpg --salida r
 - Sale del tamaño de «antes», 30 fps, sin audio. El Editor la mete como una toma más.
 - **Siempre** con la etiqueta en pantalla «Amoblado con IA, de referencia» mientras se vea lo amoblado.
 - La foto amoblada debe respetar el espacio real (mismo tamaño, ventanas, piso y lámparas); si inventa cosas, no se usa.
+
+## Cadena fija del Editor (`cadena/`) · fotos → video 3D 9:16, gratis
+
+Corrección de perspectiva y luz → Real-ESRGAN → animaciones 3D (7 movimientos, walkthrough, foto a foto) y
+Revelación v2 con etiqueta obligatoria. RIFE solo para clips de Wan. Uso en `cadena/README.md`.
