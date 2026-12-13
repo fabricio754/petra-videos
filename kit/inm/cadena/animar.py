@@ -5,7 +5,7 @@
   Foto a foto:   python3 animar.py foto-a-foto --fotos a.jpg b.jpg --salida s.mp4   (solo fotos de angulo parecido)
 
 Movimientos: push-in, pull-back, pan, crane-up, boom-down, handheld, fly-through.
-Orbit y tilt-up NO estan aqui: son solo de Pixly, para inmuebles destacados y con OK de Fabricio.
+Orbit y tilt-up NO estan aqui: se hacen con Wan en fal, solo para inmuebles destacados y con OK de Fabricio. Pixly ya no se usa.
 """
 import os, sys, argparse, numpy as np, cv2
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

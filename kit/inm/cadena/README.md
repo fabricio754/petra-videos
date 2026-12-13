@@ -1,4 +1,4 @@
-# Cadena fija del Editor INM (fotos → video 9:16, sin Pixly ni créditos)
+# Cadena fija del Editor INM (fotos → video 9:16, sin créditos)
 
 Todo corre gratis en CPU. Los modelos (Depth Anything V2 Small, SAM, Real-ESRGAN, RIFE) se bajan al vuelo de
 Hugging Face la primera vez; **nunca se suben al repo**, ni videos ni fotos.
@@ -36,7 +36,7 @@ Movimientos: `push-in`, `pull-back`, `pan`, `crane-up`, `boom-down`, `handheld`,
 `--foco-x/--foco-y` (0 a 1) dicen dónde mira la cámara: en una foto horizontal el 9:16 solo muestra un tercio del ancho.
 `--exterior` quita el desenfoque de fondo (fachadas, torres).
 
-**Orbit y Tilt Up no están aquí**: son solo de Pixly, para inmuebles destacados y con OK de Fabricio.
+**Orbit y Tilt Up no están aquí**: se hacen con Wan en fal (gasta créditos de fal), solo para inmuebles destacados y con OK de Fabricio. Pixly ya no se usa (Fabricio, 11 dic 2026).
 
 ## Revelación v2 (`revelacion_v2.py`)
 
