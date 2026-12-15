@@ -1,0 +1,5 @@
+{"segmentos": [{"clip": "/root/w/s18/caja.mp4", "inicio": 0.0, "dur": 9.0}],
+ "big": [], "cards": [], "icons": [],
+ "musica": "/home/user/petra-videos/kit/musica/navidad/navidad-2-lofi-navideno.mp3",
+ "sfx": [{"f": "brillo-3", "t": 0.05, "db": -21}, {"f": "pop-4", "t": 3.0, "db": -21}, {"f": "ding-2", "t": 6.35, "db": -21}, {"f": "sello-petra-1", "t": 6.6, "db": -18}],
+ "salida": "/root/w/out/en-vez-de-novela-ingresos-extras.mp4"}

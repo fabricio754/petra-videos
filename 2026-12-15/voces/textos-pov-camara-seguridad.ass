@@ -1,0 +1,16 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Fijo,Poppins,64,&H00FFFFFF,&H00FFFFFF,&H28000000,&H28000000,0,1,0,0,100,100,0,0,3,18,0,5,60,60,0,1
+Style: Reac,Poppins,104,&H00FFFFFF,&H00FFFFFF,&H00000000,&H96000000,-1,0,0,0,100,100,0,0,1,10,5,5,60,60,0,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.00,0:00:12.20,Fijo,,0,0,0,,{\pos(540,1535)}*Intentando hacer mi {\b1}trabajo en casa\Nmedio tiempo{\b0} con mi bebé despierto*
+Dialogue: 1,0:00:05.10,0:00:07.40,Reac,,0,0,0,,{\pos(540,820)\fscx70\fscy70\t(0,160,\fscx108\fscy108)\t(160,260,\fscx100\fscy100)}No se rinde 😩
+Dialogue: 1,0:00:08.20,0:00:10.00,Reac,,0,0,0,,{\pos(540,820)\fscx70\fscy70\t(0,160,\fscx108\fscy108)\t(160,260,\fscx100\fscy100)}Casi lo logro…
+Dialogue: 1,0:00:10.50,0:00:12.90,Reac,,0,0,0,,{\pos(540,820)\fscx70\fscy70\t(0,160,\fscx108\fscy108)\t(160,260,\fscx100\fscy100)}Ganamos los dos 😂

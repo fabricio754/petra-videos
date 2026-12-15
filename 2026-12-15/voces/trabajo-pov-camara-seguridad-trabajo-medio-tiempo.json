@@ -1,0 +1,6 @@
+{"segmentos": [{"clip": "/root/w/s10/pov.mp4", "inicio": 0.0, "dur": 15.0}],
+ "big": [], "cards": [], "icons": [],
+ "end": {"t0": 13.0, "title": "Comenta QUIERO", "sub": "y te explico"},
+ "musica": "/home/user/petra-videos/kit/musica/divertida/divertida-1-pizzicato-jugueton.mp3",
+ "sfx": [{"f": "scratch-2", "t": 5.1, "db": -20}, {"f": "tecleo-2", "t": 7.6, "db": -22}, {"f": "pop-2", "t": 10.5, "db": -21}, {"f": "ding-1", "t": 12.9, "db": -21}, {"f": "sello-petra-1", "t": 13.0, "db": -18}],
+ "salida": "/root/w/out/pov-camara-seguridad-trabajo-medio-tiempo.mp4"}

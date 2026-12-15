@@ -1,0 +1,14 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Caja,Poppins Medium,56,&H00141414,&H00141414,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,7,0,0,0,1
+Style: Preg,Poppins,62,&H00935CFF,&H00935CFF,&H00FFFFFF,&H00000000,-1,0,0,0,100,100,0,0,1,0,0,5,0,0,0,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 1,0:00:00.00,0:00:09.00,Caja,,0,0,0,,{\pos(108,980)\fad(0,0)}{\b1}Mamá en Colombia:{\b0} en vez de ver novela\Nesta noche, aprende a generar\N{\b1}ingresos extras desde casa:{\b0}\N1. Abre tu celular\N2. Piensa en tu propio conjunto\N3. …\NComenta {\b1}QUIERO{\b0} y te cuento el 3 🎄
+Dialogue: 2,0:00:00.00,0:00:09.00,Preg,,0,0,0,,{\pos(196,1282)\t(0,400,\fscx130\fscy130)\t(400,800,\fscx100\fscy100)\t(800,1200,\fscx130\fscy130)\t(1200,1600,\fscx100\fscy100)\t(1600,2000,\fscx130\fscy130)\t(2000,2400,\fscx100\fscy100)\t(2400,2800,\fscx130\fscy130)\t(2800,3200,\fscx100\fscy100)\t(3200,3600,\fscx130\fscy130)\t(3600,4000,\fscx100\fscy100)\t(4000,4400,\fscx130\fscy130)\t(4400,4800,\fscx100\fscy100)\t(4800,5200,\fscx130\fscy130)\t(5200,5600,\fscx100\fscy100)\t(5600,6000,\fscx130\fscy130)\t(6000,6400,\fscx100\fscy100)}?
