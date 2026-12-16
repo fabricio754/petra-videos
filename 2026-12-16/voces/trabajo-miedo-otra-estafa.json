@@ -1,0 +1,92 @@
+{
+ "segmentos": [
+  {
+   "clip": "/tmp/w/seg/c0.mp4",
+   "inicio": 0,
+   "dur": 2.5
+  },
+  {
+   "clip": "/tmp/w/seg/c1.mp4",
+   "inicio": 0,
+   "dur": 4.4
+  },
+  {
+   "clip": "/tmp/w/seg/c2.mp4",
+   "inicio": 0,
+   "dur": 4.0
+  },
+  {
+   "clip": "/tmp/w/seg/c3.mp4",
+   "inicio": 0,
+   "dur": 1.75
+  },
+  {
+   "clip": "/tmp/w/seg/c4.mp4",
+   "inicio": 0,
+   "dur": 3.35
+  }
+ ],
+ "voz": "/tmp/w/miedo-otra-estafa.mp3",
+ "palabras": "/tmp/w/miedo-otra-estafa-palabras.json",
+ "gancho": {
+  "texto": "{\\an8\\pos(540,1180)}Me daba miedo que\\Nfuera otra estafa",
+  "t1": 2.4
+ },
+ "variante": "v7a",
+ "subs_fin": 13.3,
+ "big": [],
+ "cards": [],
+ "icons": [],
+ "end": {
+  "t0": 13.3,
+  "title": "Comenta QUIERO",
+  "sub": "y te explico"
+ },
+ "musica": "/root/petra-videos/kit/musica/tension-revelacion/tension-revelacion-2-pizzicato-misterio.mp3",
+ "vol_musica": 0.22,
+ "textos": [
+  {
+   "t0": 3.5,
+   "t1": 6.9,
+   "estilo": "Hora",
+   "pos": [
+    540,
+    1180
+   ],
+   "texto": "trabajo por referidos ✓"
+  },
+  {
+   "t0": 7.8,
+   "t1": 10.0,
+   "estilo": "Item",
+   "pos": [
+    540,
+    560
+   ],
+   "texto": "Aquí no invertí nada"
+  }
+ ],
+ "sfx": [
+  {
+   "f": "impacto-2",
+   "t": 1.7,
+   "db": -22
+  },
+  {
+   "f": "whoosh-3",
+   "t": 2.45,
+   "db": -21
+  },
+  {
+   "f": "pop-3",
+   "t": 7.8,
+   "db": -21
+  },
+  {
+   "f": "sello-petra-1",
+   "t": 13.3,
+   "db": -18
+  }
+ ],
+ "salida": "/tmp/w/out/miedo-otra-estafa.mp4"
+}

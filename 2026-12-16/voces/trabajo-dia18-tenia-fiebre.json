@@ -1,0 +1,100 @@
+{
+ "segmentos": [
+  {
+   "clip": "/tmp/w/seg/b0.mp4",
+   "inicio": 0,
+   "dur": 3.6
+  },
+  {
+   "clip": "/tmp/w/seg/b1.mp4",
+   "inicio": 0,
+   "dur": 3.0
+  },
+  {
+   "clip": "/tmp/w/seg/b2.mp4",
+   "inicio": 0,
+   "dur": 2.4
+  },
+  {
+   "clip": "/tmp/w/seg/b3.mp4",
+   "inicio": 0,
+   "dur": 3.8
+  },
+  {
+   "clip": "/tmp/w/seg/b4.mp4",
+   "inicio": 0,
+   "dur": 2.35
+  }
+ ],
+ "voz": "/tmp/w/dia18-tenia-fiebre.mp3",
+ "palabras": "/tmp/w/dia18-tenia-fiebre-palabras.json",
+ "gancho": {
+  "texto": "{\\an8\\pos(540,1180)}Tenía fiebre\\Ny yo no estaba",
+  "t1": 3.92
+ },
+ "variante": "v8a",
+ "subs_fin": 12.2,
+ "big": [],
+ "cards": [],
+ "icons": [
+  {
+   "name": "home",
+   "t0": 9.4,
+   "t1": 11.0,
+   "side": "right"
+  }
+ ],
+ "end": {
+  "t0": 12.2,
+  "title": "Comenta QUIERO",
+  "sub": "y te explico"
+ },
+ "musica": "/root/petra-videos/kit/musica/emotiva/emotiva-2-acustico-cello.mp3",
+ "vol_musica": 0.22,
+ "textos": [
+  {
+   "t0": 0,
+   "t1": 12.2,
+   "estilo": "Etq",
+   "pos": [
+    540,
+    120
+   ],
+   "fade": false,
+   "texto": "Trabajos para mamá desde casa · Día 18"
+  },
+  {
+   "t0": 7.25,
+   "t1": 9.4,
+   "estilo": "Hora",
+   "pos": [
+    540,
+    560
+   ],
+   "texto": "trabajos para mamá desde casa"
+  }
+ ],
+ "sfx": [
+  {
+   "f": "tap-1",
+   "t": 0.5,
+   "db": -22
+  },
+  {
+   "f": "whoosh-2",
+   "t": 6.45,
+   "db": -21
+  },
+  {
+   "f": "pop-1",
+   "t": 7.25,
+   "db": -21
+  },
+  {
+   "f": "sello-petra-1",
+   "t": 12.2,
+   "db": -18
+  }
+ ],
+ "salida": "/tmp/w/out/dia18-tenia-fiebre.mp4"
+}
