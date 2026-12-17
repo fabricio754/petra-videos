@@ -1,0 +1,93 @@
+{
+ "segmentos": [
+  {
+   "clip": "/tmp/w/seg/b0.mp4",
+   "inicio": 0,
+   "dur": 2.3
+  },
+  {
+   "clip": "/tmp/w/seg/b1.mp4",
+   "inicio": 0,
+   "dur": 2.3
+  },
+  {
+   "clip": "/tmp/w/seg/b2.mp4",
+   "inicio": 0,
+   "dur": 1.9
+  },
+  {
+   "clip": "/tmp/w/seg/b3.mp4",
+   "inicio": 0,
+   "dur": 2.5
+  },
+  {
+   "clip": "/tmp/w/seg/b4.mp4",
+   "inicio": 0,
+   "dur": 4.8
+  }
+ ],
+ "voz": "/tmp/w/dia19-lloraba-bano-oficina.mp3",
+ "palabras": "/tmp/w/dia19-lloraba-bano-oficina-palabras.json",
+ "gancho": {
+  "texto": "Lloraba en el baño\\Nde la oficina",
+  "t1": 2.3
+ },
+ "variante": "v8a",
+ "subs_fin": 11.36,
+ "big": [],
+ "cards": [],
+ "icons": [],
+ "end": {
+  "t0": 11.36,
+  "title": "Comenta QUIERO",
+  "sub": "y te explico"
+ },
+ "musica": "/root/petra-videos/kit/musica/tierna/tierna-1-ukulele-glockenspiel.mp3",
+ "vol_musica": 0.22,
+ "textos": [
+  {
+   "t0": 0,
+   "t1": 11.36,
+   "estilo": "Etq",
+   "pos": [
+    540,
+    120
+   ],
+   "fade": false,
+   "texto": "Trabajo por referidos · Día 19"
+  },
+  {
+   "t0": 3.0,
+   "t1": 4.6,
+   "estilo": "Hora",
+   "pos": [
+    540,
+    560
+   ],
+   "texto": "trabajo por referidos"
+  }
+ ],
+ "sfx": [
+  {
+   "f": "impacto-2",
+   "t": 1.2,
+   "db": -24
+  },
+  {
+   "f": "brillo-1",
+   "t": 3.0,
+   "db": -21
+  },
+  {
+   "f": "whoosh-3",
+   "t": 6.5,
+   "db": -21
+  },
+  {
+   "f": "sello-petra-1",
+   "t": 11.36,
+   "db": -18
+  }
+ ],
+ "salida": "/tmp/w/out/dia19-lloraba-bano-oficina.mp4"
+}
