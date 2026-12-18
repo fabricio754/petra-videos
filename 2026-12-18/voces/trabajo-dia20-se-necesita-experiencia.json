@@ -1,0 +1,118 @@
+{
+ "segmentos": [
+  {
+   "clip": "seg/b0.mp4",
+   "inicio": 0,
+   "dur": 3.4
+  },
+  {
+   "clip": "seg/b1.mp4",
+   "inicio": 0,
+   "dur": 3.1
+  },
+  {
+   "clip": "seg/b2.mp4",
+   "inicio": 0,
+   "dur": 3.1
+  },
+  {
+   "clip": "seg/b3.mp4",
+   "inicio": 0,
+   "dur": 3.24
+  },
+  {
+   "clip": "seg/b4.mp4",
+   "inicio": 0,
+   "dur": 2.06
+  }
+ ],
+ "voz": "/tmp/w/dia20-se-necesita-experiencia.mp3",
+ "palabras": "/tmp/w/dia20-se-necesita-experiencia-palabras.json",
+ "gancho": {
+  "texto": "Soy Del Mar, soy mamá\\Ny trabajo desde mi casa",
+  "t1": 3.0
+ },
+ "variante": "v8a",
+ "subs_fin": 12.4,
+ "big": [],
+ "icons": [],
+ "cards": [],
+ "end": {
+  "t0": 12.4,
+  "title": "Comenta QUIERO",
+  "sub": "y te explico"
+ },
+ "musica": "/root/petra-videos/kit/musica/divertida/divertida-2-beat-bubblegum.mp3",
+ "vol_musica": 0.16,
+ "textos": [
+  {
+   "t0": 0,
+   "t1": 12.4,
+   "estilo": "Etq",
+   "pos": [
+    540,
+    120
+   ],
+   "fade": false,
+   "texto": "Día 20"
+  },
+  {
+   "t0": 6.5,
+   "t1": 9.6,
+   "estilo": "Etq",
+   "pos": [
+    540,
+    330
+   ],
+   "texto": "¿{\\c&H0000E6FF&}Trabajos sin experiencia{\\c&H00FFFFFF&}?"
+  },
+  {
+   "t0": 8.6,
+   "t1": 9.6,
+   "estilo": "Hora",
+   "pos": [
+    540,
+    620
+   ],
+   "texto": "{\\fs150}NO, MAMI"
+  },
+  {
+   "t0": 11.0,
+   "t1": 12.4,
+   "estilo": "Hora",
+   "pos": [
+    540,
+    620
+   ],
+   "texto": "{\\fs150}¡TAMPOCO!"
+  }
+ ],
+ "sfx": [
+  {
+   "f": "whoosh-1",
+   "t": 3.4,
+   "db": -22
+  },
+  {
+   "f": "pop-1",
+   "t": 8.6,
+   "db": -20
+  },
+  {
+   "f": "pop-3",
+   "t": 11.0,
+   "db": -20
+  },
+  {
+   "f": "ding-2",
+   "t": 12.4,
+   "db": -20
+  },
+  {
+   "f": "sello-petra-1",
+   "t": 12.85,
+   "db": -18
+  }
+ ],
+ "salida": "/tmp/w/out/dia20-se-necesita-experiencia.mp4"
+}

@@ -1,0 +1,124 @@
+{
+ "segmentos": [
+  {
+   "clip": "seg/a0.mp4",
+   "inicio": 0,
+   "dur": 2.5
+  },
+  {
+   "clip": "seg/a1.mp4",
+   "inicio": 0,
+   "dur": 1.0
+  },
+  {
+   "clip": "seg/a2.mp4",
+   "inicio": 0,
+   "dur": 1.5
+  },
+  {
+   "clip": "seg/a3.mp4",
+   "inicio": 0,
+   "dur": 1.5
+  },
+  {
+   "clip": "seg/a4.mp4",
+   "inicio": 0,
+   "dur": 1.5
+  },
+  {
+   "clip": "seg/a5.mp4",
+   "inicio": 0,
+   "dur": 2.0
+  },
+  {
+   "clip": "seg/a6.mp4",
+   "inicio": 0,
+   "dur": 2.0
+  }
+ ],
+ "big": [],
+ "icons": [],
+ "cards": [],
+ "end": {
+  "t0": 10.0,
+  "title": "Comenta QUIERO",
+  "sub": "y te explico"
+ },
+ "musica": "/root/petra-videos/kit/musica/tierna/tierna-2-piano-suave.mp3",
+ "textos": [
+  {
+   "t0": 0,
+   "t1": 10.0,
+   "estilo": "Linea",
+   "pos": [
+    540,
+    330
+   ],
+   "fade": false,
+   "texto": "{\\fs76}Toda mamá que busca\\N{\\c&H0000E6FF&}ingresos extras desde casa{\\c&H00FFFFFF&}\\Nsin dejar a su bebé\\NNECESITA esto…"
+  },
+  {
+   "t0": 3.5,
+   "t1": 5.0,
+   "estilo": "Etq",
+   "pos": [
+    540,
+    1450
+   ],
+   "texto": "mañana"
+  },
+  {
+   "t0": 5.0,
+   "t1": 6.5,
+   "estilo": "Etq",
+   "pos": [
+    540,
+    1450
+   ],
+   "texto": "siesta"
+  },
+  {
+   "t0": 6.5,
+   "t1": 8.0,
+   "estilo": "Etq",
+   "pos": [
+    540,
+    1450
+   ],
+   "texto": "tarde"
+  }
+ ],
+ "sfx": [
+  {
+   "f": "pop-1",
+   "t": 0.15,
+   "db": -22
+  },
+  {
+   "f": "tap-1",
+   "t": 3.5,
+   "db": -22
+  },
+  {
+   "f": "tap-2",
+   "t": 5.0,
+   "db": -22
+  },
+  {
+   "f": "tap-3",
+   "t": 6.5,
+   "db": -22
+  },
+  {
+   "f": "ding-1",
+   "t": 10.0,
+   "db": -20
+  },
+  {
+   "f": "sello-petra-1",
+   "t": 10.45,
+   "db": -18
+  }
+ ],
+ "salida": "/tmp/w/out/ingresos-extras-mama-necesita-esto.mp4"
+}
