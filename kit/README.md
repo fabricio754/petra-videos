@@ -29,6 +29,17 @@ El script hace esto:
 
 Una corrida tarda unos 4 minutos por video de 20 s, casi todo en la máscara de persona.
 
+## Recetas de formato (`recetas/`)
+
+Plantillas que copian un formato viral de «📐 Recetas de formato» (Notion). Cada una es un script
+propio con su trabajo JSON de ejemplo; no tocan `editar.py` ni `postcard.py` (usan `postcard.py`
+solo para el WhatsApp de los últimos 2 s).
+
+- `recetas/pregunta_con_bebe.py` · «Pregunta con bebé» (19 dic 2026, en prueba): una sola toma en
+  mano sin cortes, pregunta abierta a las mamás fija en coral con borde blanco al centro (50–66 %
+  del alto), línea pequeña «(Para las mamás en Colombia)», sin subtítulos, sonido real + música suave.
+  `python3 petra-videos/kit/recetas/pregunta_con_bebe.py trabajo.json` (ver `pregunta_con_bebe.json`).
+
 ## Íconos disponibles (`icons/`)
 
 baby-carriage, briefcase, building, calendar, cash, check, clock, coffee, confetti, door, heart, home, key, map-pin, message-circle, moneybag, phone, qrcode, send, sparkles, star, thumb-up, users, wallet

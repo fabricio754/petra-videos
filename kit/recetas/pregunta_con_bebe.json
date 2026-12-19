@@ -1,0 +1,14 @@
+{
+ "clip": "clips/C11.mov",
+ "inicio": 0,
+ "dur": 12,
+ "congelar": 0,
+ "pregunta": "¿Y ustedes en qué trabajan\ndesde casa para no dejar\na sus hijos? 🥹 Yo les cuento\nla mía 👇",
+ "sub": "(Para las mamás en Colombia)",
+ "y": 0.5,
+ "musica": "kit/musica/tierna/tierna-1-ukulele-glockenspiel.mp3",
+ "vol_musica": 0.1,
+ "vol_ambiente": 1.0,
+ "salida": "final.mp4",
+ "encuadre": 1.0
+}
