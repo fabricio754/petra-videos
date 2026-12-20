@@ -6,6 +6,7 @@
 //   POST /mcp/:secret           endpoint MCP (Streamable HTTP, sin estado)
 //   POST /_c/:red/:evento       contador público de clics de WhatsApp (204; /_c/inm/... para INM)
 //   POST /kapso/registrador     copia firmada de Kapso; si es de Del Mar, despierta al Registrador (Ultra)
+//   POST /registrador/despertar aviso del panel (Bearer REGISTRADOR_DESPERTAR_TOKEN): subida de una agente; misma espera
 // Marcas: MCP_SECRET abre Soy Petra (sp); MCP_SECRET_INM abre Petra Inmobiliaria (inm).
 // Los /oauth/*/start aceptan ?marca=inm para autorizar las cuentas de Petra Inmobiliaria.
 import crypto from "node:crypto";
@@ -20,7 +21,7 @@ import { googleAuthUrl, googleExchange, ytChannel, ytRecentVideos, ytListComment
 import { verVideo, leerClip } from "./video.js";
 import { initClics, rutaClic, contarClics } from "./clics.js";
 import { dispararBrazo } from "./brazo.js";
-import { rutaRegistrador, estadoRegistrador } from "./registrador.js";
+import { rutaRegistrador, rutaDespertar, estadoRegistrador } from "./registrador.js";
 import { metaAuthUrl, metaExchange, metaRecentPosts, metaListComments, metaReply, metaCommentOnPost, metaMetrics } from "./meta.js";
 
 const PORT = process.env.PORT || 10000;
@@ -107,6 +108,8 @@ app.post("/_c/:a/:b/:c?", rutaClic);
 
 // Copia de Kapso (número de Petra): despierta al «SP · Registrador» cuando escribe Del Mar.
 app.post("/kapso/registrador", rutaRegistrador);
+// Aviso del panel (subida de una agente): misma espera y mismo disparo. Bearer REGISTRADOR_DESPERTAR_TOKEN.
+app.post("/registrador/despertar", rutaDespertar);
 
 // Verificación de dominio por archivo (TikTok y otros): TIKTOK_VERIFY_FILE="nombre.txt|contenido"
 app.get("/:file([A-Za-z0-9_\\-]+\\.txt)", (req, res, next) => {

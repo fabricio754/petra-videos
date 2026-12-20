@@ -11,6 +11,7 @@ Servidor MCP remoto de Soy Petra para comentarios y métricas por APIs oficiales
 - `SETUP_KEY` — clave para abrir `/oauth/google/start?key=...` y `/oauth/meta/start?key=...`
 - `BRAZO_TOKEN` — clave del disparo por API del «Brazo del Constructor» (cuenta Ultra). La usa la herramienta `disparar_brazo` (solo Soy Petra). Opcional: `BRAZO_FIRE_URL` si cambia la tarea.
 - `KAPSO_REGISTRADOR_SECRET`, `REGISTRADOR_TOKEN`, `REGISTRADOR_FIRE_URL` — despertador del «SP · Registrador». Kapso manda una copia firmada de cada mensaje del número de Petra a `POST /kapso/registrador`; si es de Del Mar (`REGISTRADOR_NUMEROS`, por defecto sus dos números), se espera 3 min sin mensajes nuevos de ella (`REGISTRADOR_ESPERA_MS`) y se dispara la tarea de Ultra una vez. No se guarda nada del mensaje. Estado en `GET /` → `registrador`.
+- `REGISTRADOR_DESPERTAR_TOKEN` — clave que manda el panel (petra-panel-prod) en `POST /registrador/despertar` (`Authorization: Bearer …`) cuando una agente termina de subir un archivo. Cuerpo: `{origen, bandeja_id, agente_nombre, conjunto, tipo, archivos}`. Usa la misma espera que Kapso (muchos archivos seguidos = un solo disparo) y el mismo `/fire`. Responde 202 enseguida; 401 si la clave no coincide o falta.
 - `DATABASE_URL` — Postgres donde se guardan los tokens (tabla `soy_petra_social_tokens`)
 - `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` — cliente OAuth de Google Cloud (YouTube Data API v3 + YouTube Analytics API)
 - `META_APP_ID`, `META_APP_SECRET` — app de Meta con Facebook Login; `META_PAGE_ID` opcional (ID de la Página de Soy Petra)
