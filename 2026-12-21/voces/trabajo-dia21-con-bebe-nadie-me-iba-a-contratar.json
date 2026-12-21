@@ -1,0 +1,29 @@
+{
+ "segmentos": [
+  {"clip": "seg/b0.mp4", "inicio": 0, "dur": 3.4},
+  {"clip": "seg/b1.mp4", "inicio": 0, "dur": 2.4},
+  {"clip": "seg/b2.mp4", "inicio": 0, "dur": 2.4},
+  {"clip": "seg/b3.mp4", "inicio": 0, "dur": 3.1},
+  {"clip": "seg/b4.mp4", "inicio": 0, "dur": 2.5}
+ ],
+ "voz": "/tmp/w/dia21.mp3",
+ "palabras": "/tmp/w/dia21-palabras.json",
+ "gancho": {"texto": "Me dijeron que con un bebé\\Nnadie me iba a contratar", "t1": 3.4},
+ "subs_fin": 11.3,
+ "big": [], "icons": [], "cards": [],
+ "end": {"t0": 11.3, "title": "Comenta QUIERO", "sub": "y te explico"},
+ "musica": "/root/petra-videos/kit/musica/emotiva/emotiva-1-piano-cuerdas.mp3",
+ "vol_musica": 0.16,
+ "textos": [
+  {"t0": 0, "t1": 11.3, "estilo": "Etq", "pos": [540, 120], "fade": false, "texto": "Día 21"},
+  {"t0": 4.4, "t1": 6.6, "estilo": "Etq", "pos": [540, 330], "texto": "{\\fs96}{\\c&H0000E6FF&}conseguir trabajo\\Nen Colombia"}
+ ],
+ "sfx": [
+  {"f": "impacto-2", "t": 1.68, "db": -22},
+  {"f": "pop-2", "t": 4.4, "db": -22},
+  {"f": "brillo-1", "t": 8.2, "db": -22},
+  {"f": "ding-1", "t": 11.3, "db": -20},
+  {"f": "sello-petra-1", "t": 11.75, "db": -18}
+ ],
+ "salida": "/tmp/w/out/dia21-con-bebe-nadie-me-iba-a-contratar.mp4"
+}

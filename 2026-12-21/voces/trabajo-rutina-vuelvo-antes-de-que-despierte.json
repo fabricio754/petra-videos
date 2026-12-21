@@ -1,0 +1,22 @@
+{
+ "segmentos": [
+  {"clip": "seg/c0.mp4", "inicio": 0, "dur": 5.5},
+  {"clip": "seg/c1.mp4", "inicio": 0, "dur": 6.5}
+ ],
+ "variante": "v7a",
+ "big": [], "icons": [], "cards": [],
+ "end": {"t0": 10.0, "title": "Comenta QUIERO", "sub": "y te explico"},
+ "musica": "/root/petra-videos/kit/musica/tierna/tierna-2-piano-suave.mp3",
+ "textos": [
+  {"t0": 0, "t1": 10.0, "estilo": "Linea", "pos": [540, 1060], "fade": false,
+   "texto": "{\\fs120}Te levantas, le muestras\\Nun apartamento a una vecina\\Ny vuelves antes de\\Nque se despierte"},
+  {"t0": 0, "t1": 10.0, "estilo": "Etq", "pos": [540, 1420], "fade": false, "texto": "{\\fs78}Así es trabajar desde casa para mí"}
+ ],
+ "sfx": [
+  {"f": "tap-1", "t": 0.2, "db": -22},
+  {"f": "brillo-2", "t": 5.5, "db": -22},
+  {"f": "ding-2", "t": 10.0, "db": -20},
+  {"f": "sello-petra-1", "t": 10.45, "db": -18}
+ ],
+ "salida": "/tmp/w/out/rutina-vuelvo-antes-de-que-despierte.mp4"
+}

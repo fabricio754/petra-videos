@@ -1,0 +1,14 @@
+{
+ "clip": "/tmp/w/clips/C03.mov",
+ "inicio": 0,
+ "dur": 12,
+ "congelar": 0,
+ "pregunta": "¿En qué trabajan desde casa\nen Colombia para no dejar\na sus hijos? 🥹 Yo les cuento\nla mía 👇",
+ "sub": "(Para las mamás en Colombia)",
+ "y": 0.5,
+ "musica": "/root/petra-videos/kit/musica/tierna/tierna-1-ukulele-glockenspiel.mp3",
+ "vol_musica": 0.1,
+ "vol_ambiente": 1.0,
+ "salida": "/tmp/w/out/en-que-trabajan-desde-casa-colombia.mp4",
+ "encuadre": 1.0
+}
