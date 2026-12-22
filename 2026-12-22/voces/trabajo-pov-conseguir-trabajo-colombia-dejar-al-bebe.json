@@ -1,0 +1,156 @@
+{
+ "segmentos": [
+  {
+   "clip": "seg/c0.mp4",
+   "inicio": 0,
+   "dur": 4
+  },
+  {
+   "clip": "seg/c1.mp4",
+   "inicio": 0,
+   "dur": 3
+  },
+  {
+   "clip": "seg/c2.mp4",
+   "inicio": 0,
+   "dur": 2.6
+  },
+  {
+   "clip": "seg/c3.mp4",
+   "inicio": 0,
+   "dur": 4.4
+  }
+ ],
+ "variante": "v7a",
+ "big": [],
+ "icons": [],
+ "cards": [],
+ "end": {
+  "t0": 12.0,
+  "title": "Comenta QUIERO",
+  "sub": "y te explico"
+ },
+ "musica": "/home/user/petra-videos/kit/musica/tension-revelacion/tension-revelacion-2-pizzicato-misterio.mp3",
+ "textos": [
+  {
+   "t0": 0,
+   "t1": 4,
+   "estilo": "Pov",
+   "pos": [
+    540,
+    1130
+   ],
+   "fade": false,
+   "texto": "{\\fs110}POV: buscas cómo\\Nconseguir trabajo\\Nen Colombia y todos te\\Npiden dejar al bebé"
+  },
+  {
+   "t0": 4.05,
+   "t1": 4.55,
+   "estilo": "Linea",
+   "pos": [
+    540,
+    1080
+   ],
+   "fade": false,
+   "texto": "{\\fs116}“Tiempo completo”"
+  },
+  {
+   "t0": 4.55,
+   "t1": 7,
+   "estilo": "Linea",
+   "pos": [
+    540,
+    1080
+   ],
+   "fade": false,
+   "texto": "{\\fs116\\s1\\c&H00B4B4FF&}“Tiempo completo”"
+  },
+  {
+   "t0": 4.8999999999999995,
+   "t1": 5.3999999999999995,
+   "estilo": "Linea",
+   "pos": [
+    540,
+    1230
+   ],
+   "fade": false,
+   "texto": "{\\fs116}“De 7 a 6”"
+  },
+  {
+   "t0": 5.3999999999999995,
+   "t1": 7,
+   "estilo": "Linea",
+   "pos": [
+    540,
+    1230
+   ],
+   "fade": false,
+   "texto": "{\\fs116\\s1\\c&H00B4B4FF&}“De 7 a 6”"
+  },
+  {
+   "t0": 5.75,
+   "t1": 6.25,
+   "estilo": "Linea",
+   "pos": [
+    540,
+    1380
+   ],
+   "fade": false,
+   "texto": "{\\fs116}“Disponibilidad total”"
+  },
+  {
+   "t0": 6.25,
+   "t1": 7,
+   "estilo": "Linea",
+   "pos": [
+    540,
+    1380
+   ],
+   "fade": false,
+   "texto": "{\\fs116\\s1\\c&H00B4B4FF&}“Disponibilidad total”"
+  },
+  {
+   "t0": 7.1,
+   "t1": 11.9,
+   "estilo": "Linea",
+   "pos": [
+    540,
+    1480
+   ],
+   "texto": "{\\fs118}Hasta que encontré\\Nalgo que hago\\Ncon él al lado"
+  }
+ ],
+ "sfx": [
+  {
+   "f": "impacto-1",
+   "t": 4.55,
+   "db": -23
+  },
+  {
+   "f": "impacto-2",
+   "t": 5.3999999999999995,
+   "db": -23
+  },
+  {
+   "f": "impacto-3",
+   "t": 6.25,
+   "db": -23
+  },
+  {
+   "f": "riser-2",
+   "t": 5.9,
+   "db": -24
+  },
+  {
+   "f": "ding-1",
+   "t": 12.0,
+   "db": -20
+  },
+  {
+   "f": "sello-petra-1",
+   "t": 12.45,
+   "db": -18
+  }
+ ],
+ "salida": "/tmp/w/out/pov-conseguir-trabajo-colombia-dejar-al-bebe.mp4"
+}

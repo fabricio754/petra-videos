@@ -1,0 +1,97 @@
+{
+ "segmentos": [
+  {
+   "clip": "seg/b0.mp4",
+   "inicio": 0,
+   "dur": 3.8
+  },
+  {
+   "clip": "seg/b1.mp4",
+   "inicio": 0,
+   "dur": 3.55
+  },
+  {
+   "clip": "seg/b2.mp4",
+   "inicio": 0,
+   "dur": 1.9
+  },
+  {
+   "clip": "seg/b3.mp4",
+   "inicio": 0,
+   "dur": 1.4
+  },
+  {
+   "clip": "seg/b4.mp4",
+   "inicio": 0,
+   "dur": 2.75
+  }
+ ],
+ "voz": "/tmp/w/dia22.mp3",
+ "palabras": "/tmp/w/voces/dia22-sub.json",
+ "gancho": {
+  "texto": "{\\fs100}Pedí permiso para\\Nllevarlo al pediatra…\\Ny me lo descontaron",
+  "t1": 3.8
+ },
+ "subs_fin": 10.65,
+ "big": [],
+ "icons": [],
+ "cards": [],
+ "end": {
+  "t0": 10.65,
+  "title": "Comenta QUIERO",
+  "sub": "y te explico"
+ },
+ "musica": "/home/user/petra-videos/kit/musica/emotiva/emotiva-2-acustico-cello.mp3",
+ "vol_musica": 0.16,
+ "textos": [
+  {
+   "t0": 0,
+   "t1": 9.23,
+   "estilo": "Etq",
+   "pos": [
+    540,
+    120
+   ],
+   "fade": false,
+   "texto": "Día 22"
+  },
+  {
+   "t0": 5.0,
+   "t1": 7.3,
+   "estilo": "Etq",
+   "pos": [
+    540,
+    370
+   ],
+   "texto": "{\\fs96}{\\c&H0000E6FF&}qué trabajos puedo\\Nhacer desde casa"
+  }
+ ],
+ "sfx": [
+  {
+   "f": "impacto-3",
+   "t": 2.7,
+   "db": -22
+  },
+  {
+   "f": "pop-4",
+   "t": 5.0,
+   "db": -22
+  },
+  {
+   "f": "brillo-3",
+   "t": 7.35,
+   "db": -22
+  },
+  {
+   "f": "ding-4",
+   "t": 10.65,
+   "db": -20
+  },
+  {
+   "f": "sello-petra-1",
+   "t": 11.1,
+   "db": -18
+  }
+ ],
+ "salida": "/tmp/w/out/dia22-permiso-pediatra-me-lo-descontaron.mp4"
+}

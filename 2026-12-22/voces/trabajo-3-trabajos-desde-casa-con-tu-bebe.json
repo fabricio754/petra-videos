@@ -1,0 +1,127 @@
+{
+ "segmentos": [
+  {
+   "clip": "seg/a0.mp4",
+   "inicio": 0,
+   "dur": 4.2
+  },
+  {
+   "clip": "seg/a1.mp4",
+   "inicio": 0,
+   "dur": 3.95
+  },
+  {
+   "clip": "seg/a2.mp4",
+   "inicio": 0,
+   "dur": 3.8
+  },
+  {
+   "clip": "seg/a3.mp4",
+   "inicio": 0,
+   "dur": 3.35
+  },
+  {
+   "clip": "seg/a4.mp4",
+   "inicio": 0,
+   "dur": 3.2
+  }
+ ],
+ "voz": "/tmp/w/lista.mp3",
+ "palabras": "/tmp/w/voces/lista-sub.json",
+ "subs_fin": 15.3,
+ "big": [],
+ "icons": [],
+ "cards": [],
+ "end": {
+  "t0": 15.35,
+  "title": "Comenta QUIERO",
+  "sub": "y te explico el mío"
+ },
+ "musica": "/home/user/petra-videos/kit/musica/alegre/alegre-2-funk-ligero.mp3",
+ "vol_musica": 0.16,
+ "textos": [
+  {
+   "t0": 0,
+   "t1": 4.2,
+   "estilo": "Item",
+   "pos": [
+    540,
+    190
+   ],
+   "fade": false,
+   "texto": "{\\fnDejaVu Serif\\fs68\\3c&H935CFF&\\4c&H935CFF&}Ingresos extra\\Npara empezar"
+  },
+  {
+   "t0": 4.2,
+   "t1": 8.15,
+   "estilo": "Item",
+   "pos": [
+    540,
+    190
+   ],
+   "fade": false,
+   "texto": "{\\fnDejaVu Serif\\fs68\\3c&H2C7BE8&\\4c&H2C7BE8&}1. Postres por encargo"
+  },
+  {
+   "t0": 8.15,
+   "t1": 11.95,
+   "estilo": "Item",
+   "pos": [
+    540,
+    190
+   ],
+   "fade": false,
+   "texto": "{\\fnDejaVu Serif\\fs68\\3c&HB0803A&\\4c&HB0803A&}2. Cuidar niños"
+  },
+  {
+   "t0": 11.95,
+   "t1": 15.3,
+   "estilo": "Item",
+   "pos": [
+    540,
+    190
+   ],
+   "fade": false,
+   "texto": "{\\fnDejaVu Serif\\fs68\\3c&H935CFF&\\4c&H935CFF&}3. El mío"
+  },
+  {
+   "t0": 0,
+   "t1": 4.2,
+   "estilo": "Linea",
+   "pos": [
+    540,
+    1490
+   ],
+   "fade": false,
+   "texto": "{\\fs116}3 trabajos desde casa\\Nque sí te dejan estar\\Ncon tu bebé · diciembre"
+  }
+ ],
+ "sfx": [
+  {
+   "f": "pop-1",
+   "t": 4.2,
+   "db": -22
+  },
+  {
+   "f": "pop-3",
+   "t": 8.15,
+   "db": -22
+  },
+  {
+   "f": "impacto-1",
+   "t": 12.8,
+   "db": -22
+  },
+  {
+   "f": "ding-3",
+   "t": 15.35,
+   "db": -20
+  },
+  {
+   "f": "sello-petra-1",
+   "t": 15.85,
+   "db": -18
+  }
+ ],
+ "salida": "/tmp/w/out/3-trabajos-desde-casa-con-tu-bebe.mp4"
+}
