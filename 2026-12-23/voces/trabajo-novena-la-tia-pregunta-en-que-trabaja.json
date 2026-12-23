@@ -1,0 +1,117 @@
+{
+ "segmentos": [
+  {
+   "clip": "seg/c0.mp4",
+   "inicio": 0,
+   "dur": 3.1
+  },
+  {
+   "clip": "seg/c1.mp4",
+   "inicio": 0,
+   "dur": 2.8
+  },
+  {
+   "clip": "seg/c2.mp4",
+   "inicio": 0,
+   "dur": 3.0
+  },
+  {
+   "clip": "seg/c3.mp4",
+   "inicio": 0,
+   "dur": 3.1
+  },
+  {
+   "clip": "seg/c4.mp4",
+   "inicio": 0,
+   "dur": 2.1
+  }
+ ],
+ "big": [],
+ "icons": [],
+ "cards": [],
+ "end": {
+  "t0": 12.0,
+  "title": "Comenta QUIERO",
+  "sub": "y te explico"
+ },
+ "musica": "/home/user/petra-videos/kit/musica/divertida/divertida-1-pizzicato-jugueton.mp3",
+ "textos": [
+  {
+   "t0": 0,
+   "t1": 3.1,
+   "estilo": "Linea",
+   "pos": [
+    540,
+    1530
+   ],
+   "fade": false,
+   "texto": "{\\fs104}Cuando en la novena\\Nla tía pregunta: {\\c&H0000E6FF&}“¿y usted\\Nen qué trabaja?”"
+  },
+  {
+   "t0": 3.1,
+   "t1": 5.9,
+   "estilo": "Linea",
+   "pos": [
+    540,
+    1480
+   ],
+   "fade": false,
+   "texto": "{\\c&H0000E6FF&}{\\fs84}Yo:\\N{\\c&H00FFFFFF&}{\\fs116}“Desde la casa, tía”"
+  },
+  {
+   "t0": 5.9,
+   "t1": 8.9,
+   "estilo": "Linea",
+   "pos": [
+    540,
+    1480
+   ],
+   "fade": false,
+   "texto": "{\\c&H0000E6FF&}{\\fs84}La tía:\\N{\\c&H00FFFFFF&}{\\fs104}“¿Y cómo es trabajar\\Ndesde casa con ese\\Nniño encima?”"
+  },
+  {
+   "t0": 8.9,
+   "t1": 11.4,
+   "estilo": "Linea",
+   "pos": [
+    540,
+    1480
+   ],
+   "fade": false,
+   "texto": "{\\c&H0000E6FF&}{\\fs84}Yo:\\N{\\c&H00FFFFFF&}{\\fs116}“Pues así,\\Ncon él encima”"
+  }
+ ],
+ "sfx": [
+  {
+   "f": "scratch-1",
+   "t": 0.05,
+   "db": -20
+  },
+  {
+   "f": "pop-1",
+   "t": 3.1,
+   "db": -22
+  },
+  {
+   "f": "pop-3",
+   "t": 5.9,
+   "db": -22
+  },
+  {
+   "f": "brillo-4",
+   "t": 8.9,
+   "db": -23
+  },
+  {
+   "f": "ding-4",
+   "t": 12.0,
+   "db": -20
+  },
+  {
+   "f": "sello-petra-1",
+   "t": 12.45,
+   "db": -18
+  }
+ ],
+ "salida": "out/novena-la-tia-pregunta-en-que-trabaja.mp4"
+}

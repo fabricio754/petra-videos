@@ -1,0 +1,113 @@
+{
+ "segmentos": [
+  {
+   "clip": "seg/a0.mp4",
+   "inicio": 0,
+   "dur": 4.25
+  },
+  {
+   "clip": "seg/a1.mp4",
+   "inicio": 0,
+   "dur": 2.05
+  },
+  {
+   "clip": "seg/a2.mp4",
+   "inicio": 0,
+   "dur": 2.05
+  },
+  {
+   "clip": "seg/a3.mp4",
+   "inicio": 0,
+   "dur": 1.0
+  },
+  {
+   "clip": "seg/a4.mp4",
+   "inicio": 0,
+   "dur": 2.15
+  },
+  {
+   "clip": "seg/a5.mp4",
+   "inicio": 0,
+   "dur": 3.25
+  },
+  {
+   "clip": "seg/a6.mp4",
+   "inicio": 0,
+   "dur": 3.7
+  }
+ ],
+ "voz": "pro.mp3",
+ "palabras": "voces/pro-sub.json",
+ "subs_fin": 16.25,
+ "big": [
+  {
+   "text": "$50.000",
+   "t0": 13.3,
+   "t1": 14.7,
+   "y": 0.1,
+   "size": 290,
+   "label": "por visita"
+  }
+ ],
+ "icons": [],
+ "cards": [],
+ "end": {
+  "t0": 16.25,
+  "title": "Comenta QUIERO",
+  "sub": "y te explico"
+ },
+ "musica": "/home/user/petra-videos/kit/musica/motivadora/motivadora-2-latin-upbeat.mp3",
+ "vol_musica": 0.16,
+ "textos": [
+  {
+   "t0": 0,
+   "t1": 4.25,
+   "estilo": "Linea",
+   "pos": [
+    540,
+    1480
+   ],
+   "fade": false,
+   "texto": "{\\fs104}En Bogotá, esto hago en vez\\Nde montar un {\\c&H0000E6FF&}negocio\\Npara amas de casa"
+  },
+  {
+   "t0": 14.8,
+   "t1": 16.2,
+   "estilo": "Linea",
+   "pos": [
+    540,
+    1400
+   ],
+   "fade": false,
+   "texto": "{\\fs120}No invertí nada"
+  }
+ ],
+ "sfx": [
+  {
+   "f": "whoosh-1",
+   "t": 4.05,
+   "db": -22
+  },
+  {
+   "f": "whoosh-3",
+   "t": 8.15,
+   "db": -22
+  },
+  {
+   "f": "impacto-1",
+   "t": 13.3,
+   "db": -20
+  },
+  {
+   "f": "ding-2",
+   "t": 16.25,
+   "db": -20
+  },
+  {
+   "f": "sello-petra-1",
+   "t": 16.7,
+   "db": -18
+  }
+ ],
+ "salida": "out/negocios-amas-de-casa-asi-es-mi-manana.mp4"
+}
