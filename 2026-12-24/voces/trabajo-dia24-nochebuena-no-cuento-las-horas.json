@@ -1,0 +1,113 @@
+{
+ "segmentos": [
+  {
+   "clip": "/tmp/w/clips/C41.mov",
+   "inicio": 1.2,
+   "dur": 2.6
+  },
+  {
+   "clip": "/tmp/w/clips/C41.mov",
+   "inicio": 3.8,
+   "dur": 2.5
+  },
+  {
+   "clip": "/tmp/w/clips/C98.mov",
+   "inicio": 0.5,
+   "dur": 3.0
+  },
+  {
+   "clip": "/tmp/w/clips/C40.mov",
+   "inicio": 1,
+   "dur": 2.1
+  },
+  {
+   "clip": "/tmp/w/clips/C06.mov",
+   "inicio": 2,
+   "dur": 1.65
+  },
+  {
+   "clip": "/tmp/w/C16p.mp4",
+   "inicio": 0,
+   "dur": 2.75
+  }
+ ],
+ "voz": "/tmp/w/d24.mp3",
+ "palabras": "/tmp/w/d24-subs.json",
+ "gancho": {
+  "texto": "{\\fs92}Por primera vez\\Nno cuento las horas\\Npara irme",
+  "t1": 5.0
+ },
+ "subs_fin": 11.8,
+ "icons": [
+  {
+   "name": "christmas",
+   "t0": 0.0,
+   "t1": 2.4,
+   "side": "left",
+   "y": 0.76
+  }
+ ],
+ "cards": [
+  {
+   "t0": 6.1,
+   "t1": 8.0,
+   "icon": "laptop-woman",
+   "title": "Cómo es trabajar",
+   "sub": "desde casa",
+   "estilo": "app",
+   "y": 0.64
+  }
+ ],
+ "textos": [
+  {
+   "t0": 0,
+   "t1": 5.05,
+   "texto": "{\\fs80}Día 24 · Nochebuena",
+   "estilo": "Hora",
+   "pos": [
+    540,
+    175
+   ],
+   "fade": false
+  },
+  {
+   "t0": 8.3,
+   "t1": 10.15,
+   "texto": "{\\fs130}Es esto: estar",
+   "estilo": "Linea",
+   "pos": [
+    540,
+    430
+   ]
+  }
+ ],
+ "end": {
+  "t0": 11.9,
+  "title": "Comenta QUIERO",
+  "sub": "y te explico"
+ },
+ "sfx": [
+  {
+   "f": "brillo-3",
+   "t": 0.15,
+   "db": -21
+  },
+  {
+   "f": "pop-3",
+   "t": 6.1,
+   "db": -20
+  },
+  {
+   "f": "brillo-2",
+   "t": 9.45,
+   "db": -20
+  },
+  {
+   "f": "sello-petra-1",
+   "t": 12.4,
+   "db": -18
+  }
+ ],
+ "musica": "/home/user/petra-videos/kit/musica/navidad/navidad-2-lofi-navideno.mp3",
+ "salida": "/tmp/w/out/dia24-nochebuena-no-cuento-las-horas.mp4"
+}

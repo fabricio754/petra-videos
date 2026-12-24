@@ -1,0 +1,21 @@
+{
+ "clip": "/tmp/w/C53q.mov",
+ "inicio": 0.2,
+ "dur": 10.45,
+ "congelar": 1.2,
+ "pregunta": "Mi primera Navidad en Colombia\nsin tener que dejarlo 🎄 🥹",
+ "sub": "(Para las mamás en Colombia)",
+ "tam": 54,
+ "tam_sub": 38,
+ "y": 0.535,
+ "encuadre": 1.0,
+ "musica": "/home/user/petra-videos/kit/musica/navidad/navidad-1-campanitas-pop.mp3",
+ "vol_musica": 0.12,
+ "vol_ambiente": 1.0,
+ "end": {
+  "t0": 9.6,
+  "title": "Comenta QUIERO",
+  "sub": "y te explico"
+ },
+ "salida": "/tmp/w/out/primera-navidad-en-colombia-sin-dejarlo.mp4"
+}
