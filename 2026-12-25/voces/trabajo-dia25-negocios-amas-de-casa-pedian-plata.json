@@ -1,0 +1,171 @@
+{
+ "segmentos": [
+  {
+   "clip": "/tmp/w/seg/C17.mp4",
+   "inicio": 0,
+   "dur": 3.1
+  },
+  {
+   "clip": "/tmp/w/seg/C24.mp4",
+   "inicio": 0,
+   "dur": 2.3
+  },
+  {
+   "clip": "/tmp/w/clips/C09.mov",
+   "inicio": 0,
+   "dur": 3.15
+  },
+  {
+   "clip": "/tmp/w/clips/C50.mov",
+   "inicio": 0.2,
+   "dur": 2.1
+  },
+  {
+   "clip": "/tmp/w/clips/C11.mov",
+   "inicio": 8,
+   "dur": 2.65
+  },
+  {
+   "clip": "/tmp/w/clips/C49.mov",
+   "inicio": 1.9,
+   "dur": 2.35
+  }
+ ],
+ "voz": "/tmp/w/voces/b.mp3",
+ "palabras": "/tmp/w/voces/b-sub.json",
+ "gancho": {
+  "texto": "{\\an8\\pos(540,1270)\\fs100}Todos los negocios\\Npara amas de casa\\Nme pedían plata",
+  "t1": 5.35
+ },
+ "subs_fin": 13.3,
+ "textos": [
+  {
+   "t0": 0,
+   "t1": 13.3,
+   "texto": "Día 25",
+   "estilo": "Etq",
+   "pos": [
+    540,
+    130
+   ],
+   "fade": false
+  },
+  {
+   "t0": 5.6,
+   "t1": 6.5,
+   "texto": "Catálogos",
+   "estilo": "Item",
+   "pos": [
+    540,
+    1230
+   ],
+   "fade": true
+  },
+  {
+   "t0": 6.5,
+   "t1": 8.55,
+   "texto": "{\\s1\\alpha&H30&}Catálogos",
+   "estilo": "Item",
+   "pos": [
+    540,
+    1230
+   ],
+   "fade": false
+  },
+  {
+   "t0": 6.7,
+   "t1": 7.3,
+   "texto": "Cremas",
+   "estilo": "Item",
+   "pos": [
+    540,
+    1400
+   ],
+   "fade": true
+  },
+  {
+   "t0": 7.3,
+   "t1": 8.55,
+   "texto": "{\\s1\\alpha&H30&}Cremas",
+   "estilo": "Item",
+   "pos": [
+    540,
+    1400
+   ],
+   "fade": false
+  },
+  {
+   "t0": 7.45,
+   "t1": 8.15,
+   "texto": "Inscripción",
+   "estilo": "Item",
+   "pos": [
+    540,
+    1570
+   ],
+   "fade": true
+  },
+  {
+   "t0": 8.15,
+   "t1": 8.55,
+   "texto": "{\\s1\\alpha&H30&}Inscripción",
+   "estilo": "Item",
+   "pos": [
+    540,
+    1570
+   ],
+   "fade": false
+  },
+  {
+   "t0": 11.7,
+   "t1": 13.25,
+   "texto": "{\\fs124}No me pidió\\Ninvertir nada",
+   "estilo": "Linea",
+   "pos": [
+    540,
+    400
+   ],
+   "fade": true
+  }
+ ],
+ "end": {
+  "t0": 13.35,
+  "title": "Comenta QUIERO",
+  "sub": "y te explico"
+ },
+ "sfx": [
+  {
+   "f": "impacto-3",
+   "t": 0.1,
+   "db": -23
+  },
+  {
+   "f": "scratch-2",
+   "t": 6.5,
+   "db": -24
+  },
+  {
+   "f": "scratch-3",
+   "t": 7.3,
+   "db": -24
+  },
+  {
+   "f": "scratch-2",
+   "t": 8.15,
+   "db": -24
+  },
+  {
+   "f": "ding-2",
+   "t": 13.85,
+   "db": -20
+  },
+  {
+   "f": "sello-petra-1",
+   "t": 14.2,
+   "db": -18
+  }
+ ],
+ "musica": "/root/petra-videos-main/kit/musica/motivadora/motivadora-1-indie-palmas.mp3",
+ "vol_musica": 0.2,
+ "salida": "/tmp/w/out/dia25-negocios-amas-de-casa-pedian-plata.mp4"
+}

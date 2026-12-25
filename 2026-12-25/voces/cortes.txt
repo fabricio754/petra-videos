@@ -1,0 +1,9 @@
+E=',eq=brightness=-0.05:saturation=0.86:gamma=0.93' bash prep.sh clips/C61.mov 0.1 4.0 seg/C61.mp4
+E=',eq=brightness=-0.05:saturation=0.86:gamma=0.93' bash prep.sh clips/C72.mov 0.4 3.5 seg/C72.mp4
+E=',eq=brightness=-0.05:saturation=0.86:gamma=0.93' bash prep.sh clips/C71.mov 1.5 2.8 seg/C71.mp4
+E=',eq=brightness=-0.05:saturation=0.86:gamma=0.93' bash prep.sh clips/C46.mov 9 3.1 seg/C46.mp4
+E=',eq=brightness=-0.05:saturation=0.86:gamma=0.93' bash prep.sh clips/C62.mov 2.2 2.15 seg/C62.mp4
+E=',eq=brightness=-0.05:saturation=0.86:gamma=0.93' bash prep.sh clips/C24.mov 1 2.4 seg/C24.mp4
+Z='crop=810:1440:135:480,scale=1080:1920:flags=lanczos,' E=',eq=brightness=-0.05:saturation=0.86:gamma=0.93' bash prep.sh clips/C44.mov 1.0 2.7 seg/C44.mp4
+E=',eq=gamma=1.3:contrast=1.03:saturation=1.05' bash prep.sh clips/C33.mov 5.6 3.8 seg/C33.mp4
+Z='crop=900:1600:180:0,scale=1080:1920:flags=lanczos,' E=',eq=contrast=1.08' bash prep.sh clips/C17.mov 131.0 3.3 seg/C17.mp4

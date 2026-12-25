@@ -1,0 +1,111 @@
+{
+ "segmentos": [
+  {
+   "clip": "/tmp/w/clips/C03.mov",
+   "inicio": 31.2,
+   "dur": 3.75
+  },
+  {
+   "clip": "/tmp/w/seg/C46.mp4",
+   "inicio": 0,
+   "dur": 3.0
+  },
+  {
+   "clip": "/tmp/w/seg/C62.mp4",
+   "inicio": 0,
+   "dur": 2.05
+  },
+  {
+   "clip": "/tmp/w/seg/C34.mp4",
+   "inicio": 0,
+   "dur": 2.85
+  },
+  {
+   "clip": "/tmp/w/seg/C44.mp4",
+   "inicio": 0,
+   "dur": 2.6
+  }
+ ],
+ "voz": "/tmp/w/voces/c.mp3",
+ "palabras": "/tmp/w/voces/c-sub.json",
+ "gancho": {
+  "texto": "{\\an8\\pos(540,1330)\\fs108}Cómo es trabajar\\Ndesde casa\\Ncon un bebé",
+  "t1": 3.7
+ },
+ "subs_fin": 11.6,
+ "textos": [
+  {
+   "t0": 3.85,
+   "t1": 6.75,
+   "texto": "Contestar\\Ncon él colgado",
+   "estilo": "Linea",
+   "pos": [
+    540,
+    1520
+   ],
+   "fade": true
+  },
+  {
+   "t0": 6.85,
+   "t1": 8.75,
+   "texto": "Parar todo\\Ncuando llora",
+   "estilo": "Linea",
+   "pos": [
+    540,
+    1560
+   ],
+   "fade": true
+  },
+  {
+   "t0": 8.95,
+   "t1": 11.55,
+   "texto": "No perderme\\Nni un día suyo",
+   "estilo": "Linea",
+   "pos": [
+    540,
+    420
+   ],
+   "fade": true
+  }
+ ],
+ "end": {
+  "t0": 11.65,
+  "title": "Comenta QUIERO",
+  "sub": "y te explico"
+ },
+ "sfx": [
+  {
+   "f": "../../../../tmp/w/vibra",
+   "t": 0.05,
+   "db": -24
+  },
+  {
+   "f": "pop-1",
+   "t": 3.85,
+   "db": -21
+  },
+  {
+   "f": "scratch-1",
+   "t": 6.85,
+   "db": -25
+  },
+  {
+   "f": "brillo-2",
+   "t": 8.95,
+   "db": -21
+  },
+  {
+   "f": "ding-4",
+   "t": 12.1,
+   "db": -20
+  },
+  {
+   "f": "sello-petra-1",
+   "t": 12.5,
+   "db": -18
+  }
+ ],
+ "musica": "/tmp/w/mus-c.mp3",
+ "vol_musica": 0.22,
+ "salida": "/tmp/w/out/como-es-trabajar-desde-casa-con-un-bebe.mp4"
+}

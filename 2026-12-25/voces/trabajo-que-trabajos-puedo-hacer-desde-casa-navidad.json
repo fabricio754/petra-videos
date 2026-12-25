@@ -1,0 +1,100 @@
+{
+ "segmentos": [
+  {
+   "clip": "/tmp/w/seg/C33.mp4",
+   "inicio": 0,
+   "dur": 3.7
+  },
+  {
+   "clip": "/tmp/w/seg/C61.mp4",
+   "inicio": 0,
+   "dur": 3.9
+  },
+  {
+   "clip": "/tmp/w/seg/C72.mp4",
+   "inicio": 0,
+   "dur": 3.4
+  },
+  {
+   "clip": "/tmp/w/clips/C55.mov",
+   "inicio": 0.4,
+   "dur": 2.2
+  },
+  {
+   "clip": "/tmp/w/seg/C71.mp4",
+   "inicio": 0,
+   "dur": 2.7
+  }
+ ],
+ "voz": "/tmp/w/voces/a.mp3",
+ "palabras": "/tmp/w/voces/a-sub.json",
+ "gancho": {
+  "texto": "{\\an8\\pos(540,120)\\fs84}En Colombia, muchas\\Npasamos esta Navidad\\Npreguntándonos\\Nlo mismo",
+  "t1": 3.7
+ },
+ "subs_fin": 13.15,
+ "textos": [
+  {
+   "t0": 3.75,
+   "t1": 5.8,
+   "texto": "{\\fs104}{\\c&H0000E6FF&}“¿Qué trabajos\\Npuedo hacer\\Ndesde casa?”",
+   "estilo": "Linea",
+   "pos": [
+    540,
+    1530
+   ],
+   "fade": true
+  },
+  {
+   "t0": 11.05,
+   "t1": 13.15,
+   "texto": "{\\fs112}Este año tengo\\Nla respuesta",
+   "estilo": "Linea",
+   "pos": [
+    540,
+    1480
+   ],
+   "fade": true
+  }
+ ],
+ "end": {
+  "t0": 13.2,
+  "title": "Comenta QUIERO",
+  "sub": "y te explico"
+ },
+ "sfx": [
+  {
+   "f": "impacto-1",
+   "t": 3.3,
+   "db": -24
+  },
+  {
+   "f": "tap-1",
+   "t": 4.1,
+   "db": -21
+  },
+  {
+   "f": "whoosh-3",
+   "t": 7.4,
+   "db": -22
+  },
+  {
+   "f": "brillo-4",
+   "t": 12.3,
+   "db": -19
+  },
+  {
+   "f": "ding-1",
+   "t": 13.7,
+   "db": -20
+  },
+  {
+   "f": "sello-petra-1",
+   "t": 14.1,
+   "db": -18
+  }
+ ],
+ "musica": "/root/petra-videos-main/kit/musica/emotiva/emotiva-2-acustico-cello.mp3",
+ "vol_musica": 0.22,
+ "salida": "/tmp/w/out/que-trabajos-puedo-hacer-desde-casa-navidad.mp4"
+}
