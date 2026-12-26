@@ -1,0 +1,15 @@
+{
+ "clip": "clips/C47.mov",
+ "inicio": 2.85,
+ "dur": 13.8,
+ "comentario": "Quiero saber de que se trata",
+ "encabezado": "Responde a un comentario",
+ "llamado": "Mamis 💛",
+ "rotulo": "",
+ "encuadre": 1.2,
+ "ancla_x": 0,
+ "ancla_y": 0,
+ "palabras": "palabras.json",
+ "cierre": "Comenta QUIERO y te explico",
+ "salida": "final.mp4"
+}

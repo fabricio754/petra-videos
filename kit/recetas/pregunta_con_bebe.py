@@ -23,6 +23,10 @@ Claves del trabajo (ver pregunta_con_bebe.json):
                            persona llene el cuadro como en el original. No es zoom animado.
   musica, vol_musica       música con licencia (kit/musica) y su volumen (0,10 por defecto)
   vol_ambiente             volumen del sonido real de la toma (1,0 por defecto; 0 = sin él)
+  cierre                   opcional (26 dic, EXP-TR-9): tarjeta «Comenta QUIERO y te explico» justo encima del
+                           WhatsApp los últimos 2 s. Con ella, `y` pasa a 0,44 para que la frase no la toque.
+  voz                      opcional (26 dic, EXP-TR-9): mp3 de voz IA que dice la frase; con ella el sonido
+                           de la toma baja a 0,15. Sin `voz` ni `cierre`, el video sale igual que antes.
   salida                   mp4 final (-14 LUFS)
 """
 import json, os, re, subprocess, sys, tempfile
@@ -117,7 +121,7 @@ lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
 color = hexrgb(job.get("color", "#F5374B")) + (255,)
 tam = int(job.get("tam", 60))
 fq = ImageFont.truetype(KIT + "/fonts/Poppins-SemiBold.ttf", tam)
-y = int(H * float(job.get("y", 0.50)))
+y = int(H * float(job.get("y", 0.44 if job.get("cierre") else 0.50)))
 for ln in job["pregunta"].split("\n"):
     im = line_img(ln.strip(), fq, color, 5, (255, 255, 255, 255))
     lay.alpha_composite(im, ((W - im.width) // 2, y)); y += int(tam * 1.24)
@@ -127,10 +131,21 @@ if job.get("sub"):
     im = line_img(job["sub"], fs, (255, 255, 255, 255), 0, None, shadow=True)
     lay.alpha_composite(im, ((W - im.width) // 2, y))
 lay.save(f"{tmp}/texto.png")
+cie = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+if job.get("cierre"):
+    im = line_img(job["cierre"], ImageFont.truetype(KIT + "/fonts/Poppins-ExtraBold.ttf", 54), (255, 255, 255, 255), 0, None)
+    pw, ph = im.width + 60, 112
+    x, y = (W - pw) // 2, int(H * 0.66) + 175 - 20 - ph
+    sh = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    ImageDraw.Draw(sh).rounded_rectangle((x, y + 8, x + pw, y + 8 + ph), radius=ph // 2, fill=(0, 0, 0, 90))
+    cie = sh.filter(ImageFilter.GaussianBlur(12))
+    ImageDraw.Draw(cie).rounded_rectangle((x, y, x + pw, y + ph), radius=ph // 2, fill=(255, 92, 147, 255))
+    cie.alpha_composite(im, (x + 30, y + (ph - im.height) // 2 + 2))
+cie.save(f"{tmp}/cierre.png")
 
 base = f"{tmp}/base.mp4"
-run(["ffmpeg", "-v", "error", "-y", "-ss", str(ini), "-t", str(dur), "-i", clip, "-i", f"{tmp}/texto.png",
-     "-filter_complex", f"[0:v]{vf}[v];[v][1:v]overlay=0:0:format=auto,format=yuv420p,setparams=color_primaries=bt709:color_trc=bt709:colorspace=bt709:range=tv[o]",
+run(["ffmpeg", "-v", "error", "-y", "-ss", str(ini), "-t", str(dur), "-i", clip, "-i", f"{tmp}/texto.png", "-i", f"{tmp}/cierre.png",
+     "-filter_complex", f"[0:v]{vf}[v];[v][1:v]overlay=0:0:format=auto[t];[t][2:v]overlay=0:0:format=auto:enable='gte(t,{total - 2.7:.3f})',format=yuv420p,setparams=color_primaries=bt709:color_trc=bt709:colorspace=bt709:range=tv[o]",
      "-map", "[o]", "-an", "-c:v", "libx264", "-preset", "fast", "-crf", "16", "-pix_fmt", "yuv420p",
      "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709", "-color_range", "tv", base])
 
@@ -142,12 +157,14 @@ run([sys.executable, KIT + "/postcard.py", f"{tmp}/pc.json"])
 
 # 4. Audio: sonido real de la toma + música suave, -14 LUFS
 inputs, fc, mix = ["-i", fx], "", []
-va = float(job.get("vol_ambiente", 1.0))
+va = float(job.get("vol_ambiente", 0.15 if job.get("voz") else 1.0))
 has_audio = probe(clip, "stream=codec_type", False) and run(["ffprobe", "-v", "error", "-select_streams", "a", "-show_entries", "stream=index", "-of", "csv=p=0", clip]).strip()
 n = 1
 if va > 0 and has_audio:
     inputs += ["-ss", str(ini), "-t", str(dur), "-i", clip]
     fc += f"[{n}:a]aresample=44100,volume={va},apad[amb];"; mix.append("[amb]"); n += 1
+if job.get("voz"):
+    inputs += ["-i", job["voz"]]; fc += f"[{n}:a]aresample=44100,apad[voz];"; mix.append("[voz]"); n += 1
 if job.get("musica"):
     inputs += ["-stream_loop", "-1", "-i", job["musica"]]
     vm = job.get("vol_musica", 0.10)

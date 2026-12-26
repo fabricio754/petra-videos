@@ -39,6 +39,12 @@ solo para el WhatsApp de los últimos 2 s).
   mano sin cortes, pregunta abierta a las mamás fija en coral con borde blanco al centro (50–66 %
   del alto), línea pequeña «(Para las mamás en Colombia)», sin subtítulos, sonido real + música suave.
   `python3 petra-videos/kit/recetas/pregunta_con_bebe.py trabajo.json` (ver `pregunta_con_bebe.json`).
+  Desde el 26 dic acepta `cierre` (tarjeta «Comenta QUIERO y te explico») y `voz` (mp3 de voz IA): sirve
+  para cualquier video de una toma + frase fija, como los 10 de EXP-TR-9.
+- `recetas/respuesta_a_comentario.py` · «Respuesta a un comentario» (26 dic 2026, en prueba): una sola
+  toma selfie sin cortes, globo blanco con un comentario real (sin nombre ni foto) arriba a la izquierda,
+  «Mamis 💛» debajo, voz de Del Mar, subtítulos abajo, tarjeta «Comenta QUIERO y te explico» y WhatsApp.
+  `python3 petra-videos/kit/recetas/respuesta_a_comentario.py trabajo.json` (ver `respuesta_a_comentario.json`).
 
 ## Íconos disponibles (`icons/`)
 
