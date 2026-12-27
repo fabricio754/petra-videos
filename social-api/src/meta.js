@@ -178,6 +178,20 @@ const IG_MEDIA_METRICS = ["views", "reach", "likes", "comments", "shares", "save
 const IG_ACCOUNT_METRICS = ["reach", "views", "accounts_engaged", "total_interactions", "profile_views", "website_clicks", "profile_links_taps", "follows_and_unfollows"];
 const FB_PAGE_METRICS = ["page_impressions_unique", "page_post_engagements", "page_views_total", "page_daily_follows_unique", "page_video_views"];
 
+// Corre fn sobre items con a lo más n llamadas a la vez; respeta el orden de items.
+async function enParalelo(items, n, fn) {
+  const out = new Array(items.length);
+  let i = 0;
+  const trabajador = async () => {
+    while (i < items.length) {
+      const k = i++;
+      out[k] = await fn(items[k]);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(n, items.length) }, trabajador));
+  return out;
+}
+
 export async function metaMetrics({ red, days = 7 }) {
   const t = await meta();
   const until = Math.floor(Date.now() / 1000);
@@ -185,15 +199,21 @@ export async function metaMetrics({ red, days = 7 }) {
   const posts = await metaRecentPosts({ red, days });
 
   if (red === "instagram") {
-    const por_publicacion = [];
-    for (const p of posts) {
+    // Todas las métricas de un reel en una sola llamada y varios reels a la vez: así 30 días
+    // caben en el tiempo límite. Si Meta rechaza la llamada junta, se piden una por una.
+    const por_publicacion = await enParalelo(posts, 8, async (p) => {
       const row = { post_id: p.post_id, fecha: p.fecha, enlace: p.enlace, texto: p.texto };
-      for (const m of IG_MEDIA_METRICS) {
-        const d = await tryMetric(`${p.post_id}/insights`, { metric: m }, t.page_token);
-        row[m] = Array.isArray(d) ? sumValues(d[0]) : null;
+      const juntas = await tryMetric(`${p.post_id}/insights`, { metric: IG_MEDIA_METRICS.join(",") }, t.page_token);
+      if (Array.isArray(juntas)) {
+        for (const m of IG_MEDIA_METRICS) row[m] = sumValues(juntas.find((it) => it.name === m));
+      } else {
+        for (const m of IG_MEDIA_METRICS) {
+          const d = await tryMetric(`${p.post_id}/insights`, { metric: m }, t.page_token);
+          row[m] = Array.isArray(d) ? sumValues(d[0]) : null;
+        }
       }
-      por_publicacion.push(row);
-    }
+      return row;
+    });
     const cuenta = {};
     for (const m of IG_ACCOUNT_METRICS) {
       const d = await tryMetric(`${t.ig_user_id}/insights`, { metric: m, period: "day", metric_type: "total_value", since, until }, t.page_token);
@@ -205,14 +225,13 @@ export async function metaMetrics({ red, days = 7 }) {
   }
 
   // Facebook: reels (video_insights) + Página
-  const por_publicacion = [];
-  for (const p of posts.filter((x) => x.tipo === "REEL")) {
+  const por_publicacion = await enParalelo(posts.filter((x) => x.tipo === "REEL"), 8, async (p) => {
     const d = await tryMetric(`${p.post_id}/video_insights`, {}, t.page_token);
     const row = { post_id: p.post_id, fecha: p.fecha, enlace: p.enlace, texto: p.texto };
     if (Array.isArray(d)) for (const it of d) row[it.name] = sumValues(it);
     else row.error = d.error;
-    por_publicacion.push(row);
-  }
+    return row;
+  });
   const pagina = {};
   for (const m of FB_PAGE_METRICS) {
     const d = await tryMetric(`${t.page_id}/insights`, { metric: m, period: "day", since, until }, t.page_token);
