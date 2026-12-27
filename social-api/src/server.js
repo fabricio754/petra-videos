@@ -22,6 +22,7 @@ import { verVideo, leerClip } from "./video.js";
 import { initClics, rutaClic, contarClics } from "./clics.js";
 import { dispararBrazo } from "./brazo.js";
 import { rutaRegistrador, rutaDespertar, estadoRegistrador } from "./registrador.js";
+import { rutaRefrescar } from "./refrescar.js";
 import { metaAuthUrl, metaExchange, metaRecentPosts, metaListComments, metaReply, metaCommentOnPost, metaMetrics } from "./meta.js";
 
 const PORT = process.env.PORT || 10000;
@@ -110,6 +111,8 @@ app.post("/_c/:a/:b/:c?", rutaClic);
 app.post("/kapso/registrador", rutaRegistrador);
 // Aviso del panel (subida de una agente): misma espera y mismo disparo. Bearer REGISTRADOR_DESPERTAR_TOKEN.
 app.post("/registrador/despertar", rutaDespertar);
+// «Actualizar datos» del panel: números de IG, FB y YouTube de una marca (clave del panel).
+app.post("/metricas/refrescar", rutaRefrescar);
 
 // Verificación de dominio por archivo (TikTok y otros): TIKTOK_VERIFY_FILE="nombre.txt|contenido"
 app.get("/:file([A-Za-z0-9_\\-]+\\.txt)", (req, res, next) => {
