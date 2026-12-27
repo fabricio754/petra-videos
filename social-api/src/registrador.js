@@ -150,7 +150,7 @@ export function rutaRegistrador(req, res) {
 // Cuerpo: {origen:"panel_videos", bandeja_id, agente_nombre, conjunto, tipo, archivos}.
 // Usa la misma espera que Kapso: 16 archivos seguidos = un solo disparo (y si Del Mar escribe a
 // la vez, también entra en ese mismo disparo). Responde 202 enseguida; el /fire va después.
-function tokenValido(cabecera, secreto) {
+export function tokenValido(cabecera, secreto) {
   if (!secreto || typeof cabecera !== "string" || !cabecera.startsWith("Bearer ")) return false;
   const a = crypto.createHash("sha256").update(cabecera.slice(7)).digest();
   const b = crypto.createHash("sha256").update(secreto).digest();
