@@ -1,0 +1,14 @@
+{
+ "clip": "C14.mov",
+ "inicio": 14.6,
+ "dur": 12,
+ "pregunta": "En otra vida hay trabajo\npara mamá con bebé…\ny yo lo veo crecer.\nNo, mami.\n*En esta.",
+ "y": 0.085,
+ "tam": 62,
+ "encuadre": 1.0,
+ "cierre": "Comenta QUIERO y te explico",
+ "voz": "v10.mp3",
+ "musica": "/tmp/kit/musica/emotiva/emotiva-2-acustico-cello.mp3",
+ "vol_musica": 0.12,
+ "salida": "out/otra-vida.mp4"
+}

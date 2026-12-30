@@ -1,0 +1,14 @@
+{
+ "clip": "C34b.mp4",
+ "inicio": 0,
+ "dur": 12,
+ "pregunta": "Ama de casa:\nsi puedes con una casa\ny un bebé, ¿quién dijo que\nno puedes trabajar?",
+ "y": 0.13,
+ "tam": 66,
+ "encuadre": 1.0,
+ "cierre": "Comenta QUIERO y te explico",
+ "musica": "/tmp/kit/musica/motivadora/motivadora-2-latin-upbeat.mp3",
+ "vol_musica": 0.35,
+ "vol_ambiente": 0.8,
+ "salida": "out/ama.mp4"
+}

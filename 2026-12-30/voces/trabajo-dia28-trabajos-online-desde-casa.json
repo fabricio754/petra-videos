@@ -1,0 +1,150 @@
+{
+ "segmentos": [
+  {
+   "clip": "C96.mov",
+   "inicio": 0.2,
+   "dur": 2.4
+  },
+  {
+   "clip": "C96.mov",
+   "inicio": 2.6,
+   "dur": 2.45
+  },
+  {
+   "clip": "C37.mov",
+   "inicio": 1.0,
+   "dur": 4.05
+  },
+  {
+   "clip": "C26.mov",
+   "inicio": 0.5,
+   "dur": 2.3
+  },
+  {
+   "clip": "C26.mov",
+   "inicio": 6.2,
+   "dur": 2.65
+  },
+  {
+   "clip": "C63.mov",
+   "inicio": 4.5,
+   "dur": 3.05
+  }
+ ],
+ "voz": "v13.mp3",
+ "palabras": "v13sub.json",
+ "gancho": {
+  "texto": "",
+  "t1": 4.8
+ },
+ "subs_fin": 13.85,
+ "textos": [
+  {
+   "t0": 0,
+   "t1": 13.85,
+   "texto": "{\\fs80}Día 28",
+   "estilo": "Etq",
+   "pos": [
+    540,
+    150
+   ],
+   "fade": false
+  },
+  {
+   "t0": 0,
+   "t1": 4.8,
+   "texto": "{\\3c&H0033D6FF&\\4c&H0033D6FF&\\1c&H00201A1A&\\fs118}Trabajos online\\Ndesde casa… y todo\\Nes vender cursos",
+   "estilo": "Item",
+   "pos": [
+    540,
+    900
+   ],
+   "fade": false
+  },
+  {
+   "t0": 6.1,
+   "t1": 8.85,
+   "texto": "{\\3c&H00FFFFFF&\\4c&H00FFFFFF&\\1c&H00201A1A&\\fs118}No es online",
+   "estilo": "Item",
+   "pos": [
+    540,
+    880
+   ]
+  },
+  {
+   "t0": 7.14,
+   "t1": 8.85,
+   "texto": "{\\3c&H00FFFFFF&\\4c&H00FFFFFF&\\1c&H00201A1A&\\fs118}No vendo",
+   "estilo": "Item",
+   "pos": [
+    540,
+    1065
+   ]
+  },
+  {
+   "t0": 8.04,
+   "t1": 8.85,
+   "texto": "{\\3c&H00FFFFFF&\\4c&H00FFFFFF&\\1c&H00201A1A&\\fs118}No invertí",
+   "estilo": "Item",
+   "pos": [
+    540,
+    1250
+   ]
+  },
+  {
+   "t0": 13.95,
+   "t1": 16.9,
+   "texto": "{\\3c&H0033D6FF&\\4c&H0033D6FF&\\1c&H00201A1A&\\fs92}Comenta QUIERO y te explico",
+   "estilo": "Item",
+   "pos": [
+    540,
+    1350
+   ]
+  }
+ ],
+ "big": [
+  {
+   "text": "$50.000",
+   "t0": 11.7,
+   "t1": 13.85,
+   "y": 0.2,
+   "size": 290,
+   "label": "por visita"
+  }
+ ],
+ "sfx": [
+  {
+   "f": "pop-1",
+   "t": 6.1,
+   "db": -20
+  },
+  {
+   "f": "pop-2",
+   "t": 7.14,
+   "db": -20
+  },
+  {
+   "f": "pop-3",
+   "t": 8.04,
+   "db": -20
+  },
+  {
+   "f": "impacto-1",
+   "t": 11.75,
+   "db": -21
+  },
+  {
+   "f": "sello-petra-1",
+   "t": 13.95,
+   "db": -21
+  },
+  {
+   "f": "ding-1",
+   "t": 14.6,
+   "db": -21
+  }
+ ],
+ "musica": "/tmp/kit/musica/motivadora/motivadora-1-indie-palmas.mp3",
+ "vol_musica": 0.25,
+ "salida": "out/dia28.mp4"
+}
