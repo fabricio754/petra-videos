@@ -27,6 +27,7 @@ Claves del trabajo (ver pregunta_con_bebe.json):
                            WhatsApp los últimos 2 s. Con ella, `y` pasa a 0,44 para que la frase no la toque.
   voz                      opcional (26 dic, EXP-TR-9): mp3 de voz IA que dice la frase; con ella el sonido
                            de la toma baja a 0,15. Sin `voz` ni `cierre`, el video sale igual que antes.
+  sfx                      true por defecto (29 dic): ding cuando entra el `cierre`; false = sin él
   salida                   mp4 final (-14 LUFS)
 """
 import json, os, re, subprocess, sys, tempfile
@@ -55,12 +56,14 @@ total = dur + cong
 
 # 1. Toma única: HDR → SDR, 1080x1920, 30 fps, color de la plantilla v3 (sin zoom: la cámara en mano ya se mueve)
 tr = probe(clip, "stream=color_transfer")
+# Los clips HDR ya salen vivos de TONE: con el realce normal quedaban naranjas y quemados (Editor, 29 dic).
+COLOR = "eq=contrast=1.05:saturation=1.18:brightness=0.02:gamma_r=1.03:gamma_b=0.97"
+COLOR_HDR = "eq=contrast=1.02:saturation=0.90"
 TONE = "zscale=t=linear:npl=203,format=gbrpf32le,zscale=p=bt709,tonemap=mobius:desat=0,zscale=t=bt709:m=bt709:r=tv,format=yuv420p,"
 pre = TONE if tr == "smpte2084" else (TONE.replace("zscale=t=linear", "zscale=tin=arib-std-b67:t=linear", 1) if tr == "arib-std-b67" else "")
 enc = float(job.get("encuadre", 1.15))
 ew, eh = int(1080 * enc) // 2 * 2, int(1920 * enc) // 2 * 2
-vf = (pre + f"scale={ew}:{eh}:force_original_aspect_ratio=increase,crop=1080:1920,fps=30,setsar=1,"
-      "eq=contrast=1.05:saturation=1.18:brightness=0.02:gamma_r=1.03:gamma_b=0.97")
+vf = (pre + f"scale={ew}:{eh}:force_original_aspect_ratio=increase,crop=1080:1920,fps=30,setsar=1," + (COLOR_HDR if pre else COLOR))
 if cong > 0:
     vf += f",tpad=stop_mode=clone:stop_duration={cong}"
 
@@ -169,6 +172,10 @@ if job.get("musica"):
     inputs += ["-stream_loop", "-1", "-i", job["musica"]]
     vm = job.get("vol_musica", 0.10)
     fc += f"[{n}:a]aresample=44100,volume={vm},afade=t=in:d=0.4,afade=t=out:st={max(total - 1.2, 0)}:d=1.2[mus];"; mix.append("[mus]"); n += 1
+if job.get("cierre") and job.get("sfx", True):
+    ms = int((total - 2.6) * 1000)  # 0,1 s después de que entra la tarjeta «Comenta QUIERO»
+    inputs += ["-i", KIT + "/sfx/ding-1.mp3"]
+    fc += f"[{n}:a]aresample=44100,volume=0.35,adelay={ms}:all=1,apad[ding];"; mix.append("[ding]"); n += 1
 if not mix:
     fc += "anullsrc=r=44100:cl=stereo[a]"
 else:

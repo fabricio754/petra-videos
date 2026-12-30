@@ -181,6 +181,9 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """ + "\n".join(ev) + "\n")
 
 # 3. Video: HDR → SDR, encuadre fijo, color de la plantilla v3, textos
+# Los clips HDR ya salen vivos de TONE: con el realce normal quedaban naranjas y quemados (Editor, 29 dic).
+COLOR = "eq=contrast=1.05:saturation=1.18:brightness=0.02:gamma_r=1.03:gamma_b=0.97"
+COLOR_HDR = "eq=contrast=1.02:saturation=0.90"
 TONE = "zscale=t=linear:npl=203,format=gbrpf32le,zscale=p=bt709,tonemap=mobius:desat=0,zscale=t=bt709:m=bt709:r=tv,format=yuv420p,"
 inp, fc = [], ""
 for n, c in enumerate(tomas):
@@ -191,7 +194,7 @@ for n, c in enumerate(tomas):
     inp += ["-ss", str(c["inicio"]), "-t", str(c["dur"]), "-i", c["clip"]]
     # primero se achica (los clips 4K en HDR son lentos de convertir) y luego se corrige el color
     fc += (f"[{n}:v]scale={ew}:{eh}:force_original_aspect_ratio=increase,crop={W}:{H}:(iw-{W})*{ax}:(ih-{H})*{ay},{pre}fps=30,setsar=1,"
-           f"eq=contrast=1.05:saturation=1.18:brightness=0.02:gamma_r=1.03:gamma_b=0.97,format=yuv420p[v{n}];")
+           f"{COLOR_HDR if pre else COLOR},format=yuv420p[v{n}];")
 N = len(tomas)
 fc += "".join(f"[v{n}]" for n in range(N)) + f"concat=n={N}:v=1:a=0[m];"
 fc += (f"[{N + 1}:v]format=rgba,fade=t=in:st={T_CIERRE:.3f}:d=0.2:alpha=1[ci];"
