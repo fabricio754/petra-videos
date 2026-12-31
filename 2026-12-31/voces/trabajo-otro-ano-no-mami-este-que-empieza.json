@@ -1,0 +1,14 @@
+{
+ "clip": "C19m.mov",
+ "inicio": 0,
+ "dur": 12,
+ "pregunta": "Otro año diciendo «algún día\ngenero ingresos desde casa»…\nNo, mami.\n*Este que empieza.",
+ "y": 0.485,
+ "tam": 58,
+ "encuadre": 1.0,
+ "cierre": "Comenta QUIERO y te explico",
+ "musica": "kit/musica/emotiva/emotiva-2-acustico-cello.mp3",
+ "vol_musica": 0.35,
+ "vol_ambiente": 0.8,
+ "salida": "out/otro-ano-no-mami-este-que-empieza.mp4"
+}

@@ -1,0 +1,94 @@
+{
+ "segmentos": [
+  {
+   "clip": "clips/C08.mov",
+   "inicio": 11.6,
+   "dur": 2.85
+  },
+  {
+   "clip": "clips/C08.mov",
+   "inicio": 4.0,
+   "dur": 2.55
+  },
+  {
+   "clip": "clips/C31.mov",
+   "inicio": 4.1,
+   "dur": 4.15
+  },
+  {
+   "clip": "clips/C31.mov",
+   "inicio": 0.2,
+   "dur": 1.45
+  },
+  {
+   "clip": "clips/C31.mov",
+   "inicio": 8.2,
+   "dur": 3.2
+  }
+ ],
+ "voz": "v13.mp3",
+ "palabras": "v13sub.json",
+ "gancho": {
+  "texto": "{\\fs104}Se acaba el año\\Ny te quedaste\\Nsin trabajo",
+  "t1": 2.85
+ },
+ "subs_fin": 10.95,
+ "textos": [
+  {
+   "t0": 0,
+   "t1": 10.95,
+   "texto": "{\\fs80}Día 29",
+   "estilo": "Etq",
+   "pos": [
+    540,
+    150
+   ],
+   "fade": false
+  },
+  {
+   "t0": 3.05,
+   "t1": 5.35,
+   "texto": "{\\fs124}No es\\Nculpa tuya",
+   "estilo": "Item",
+   "pos": [
+    540,
+    480
+   ]
+  }
+ ],
+ "end": {
+  "t0": 11.0,
+  "title": "Comenta QUIERO",
+  "sub": "y te explico"
+ },
+ "sfx": [
+  {
+   "f": "brillo-2",
+   "t": 3.1,
+   "db": -21
+  },
+  {
+   "f": "whoosh-2",
+   "t": 5.2,
+   "db": -22
+  },
+  {
+   "f": "brillo-3",
+   "t": 9.75,
+   "db": -22
+  },
+  {
+   "f": "ding-1",
+   "t": 11.5,
+   "db": -21
+  },
+  {
+   "f": "sello-petra-1",
+   "t": 12.9,
+   "db": -19
+  }
+ ],
+ "musica": "kit/musica/emotiva/emotiva-1-piano-cuerdas.mp3",
+ "vol_musica": 0.25,
+ "salida": "out/dia29-se-acaba-el-ano-sin-trabajo.mp4"
+}

@@ -1,0 +1,16 @@
+{
+ "clip": "clips/C03.mov",
+ "inicio": 18.6,
+ "dur": 12,
+ "pregunta": "¿Quién más busca trabajos\nonline desde casa para no\ndejar a su bebé? El mío no es\nonline, y él va conmigo.",
+ "y": 0.07,
+ "tam": 62,
+ "encuadre": 1.0,
+ "cierre": "Comenta QUIERO y te explico",
+ "voz": "v18.mp3",
+ "musica": "kit/musica/tierna/tierna-1-ukulele-glockenspiel.mp3",
+ "vol_musica": 0.12,
+ "vol_ambiente": 0,
+ "salida": "out/trabajos-online-para-no-dejar-a-tu-bebe.mp4",
+ "eq_extra": ":gamma=1.22"
+}
