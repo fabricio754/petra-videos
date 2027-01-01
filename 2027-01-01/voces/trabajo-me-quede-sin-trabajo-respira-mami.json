@@ -1,0 +1,16 @@
+{
+ "clip": "clips/C33.mov",
+ "inicio": 46,
+ "dur": 12,
+ "pregunta": "“Me quedé sin trabajo,\n¿qué hago?” Si empiezas\nel año así y con un bebé,\n*respira, mami.",
+ "y": 0.07,
+ "tam": 62,
+ "encuadre": 1.0,
+ "cierre": "Comenta QUIERO y te explico",
+ "voz": "voces/me-quede-sin-trabajo-respira-mami.mp3",
+ "musica": "kit/musica/tierna/tierna-2-piano-suave.mp3",
+ "vol_musica": 0.12,
+ "vol_ambiente": 0,
+ "eq_extra": ":gamma=1.18",
+ "salida": "out/me-quede-sin-trabajo-respira-mami.mp4"
+}

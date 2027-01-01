@@ -1,0 +1,39 @@
+{
+ "clips": [
+  {
+   "clip": "clips/C65.mov",
+   "inicio": 0,
+   "dur": 6.75,
+   "encuadre": 1.25,
+   "ancla_x": 0.1,
+   "ancla_y": 0
+  },
+  {
+   "clip": "clips/C91.mov",
+   "inicio": 3.0,
+   "dur": 4.65,
+   "encuadre": 1.45,
+   "ancla_x": 0.05,
+   "ancla_y": 0
+  },
+  {
+   "clip": "clips/C95.mov",
+   "inicio": 5.3,
+   "dur": 4.2,
+   "encuadre": 1.5,
+   "ancla_x": 0.45,
+   "ancla_y": 0
+  }
+ ],
+ "comentario": "hola, información por favor 🙏🏼",
+ "llamado": "Amas de casa 💛",
+ "tam_llamado": 70,
+ "rotulo": "Día 30",
+ "y_texto": 0.06,
+ "palabras": "voces/dia30-subs.json",
+ "cierre": "Comenta QUIERO y te explico",
+ "voz": "voces/dia30-hola-informacion-por-favor.mp3",
+ "musica": "kit/musica/alegre/alegre-1-pop-tropical.mp3",
+ "vol_musica": 0.06,
+ "salida": "out/dia30-hola-informacion-por-favor.mp4"
+}

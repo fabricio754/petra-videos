@@ -1,0 +1,15 @@
+{
+ "clip": "c97n.mov",
+ "inicio": 0,
+ "dur": 12,
+ "pregunta": "No es online.\n*Es en tu conjunto.\nY tú ya lo conoces\nmejor que nadie, mami.",
+ "y": 0.48,
+ "tam": 60,
+ "encuadre": 1.0,
+ "ya_sdr": true,
+ "cierre": "Comenta QUIERO y te explico",
+ "musica": "kit/musica/alegre/alegre-2-funk-ligero.mp3",
+ "vol_musica": 0.35,
+ "vol_ambiente": 0.8,
+ "salida": "out/no-es-online-es-en-tu-conjunto.mp4"
+}
