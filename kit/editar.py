@@ -58,6 +58,9 @@ CROP = "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,eq=s
 if ESTILO == "v3":
     CROP = ("scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,fps=30,setsar=1,"
             "eq=contrast=1.05:saturation=1.18:brightness=0.02:gamma_r=1.03:gamma_b=0.97")
+# Los clips HDR ya salen vivos de TONE: con el realce normal quedaban naranjas y quemados. Mismo ajuste que
+# las recetas (Estilista, 2 ene 2027). Los clips normales salen igual que antes.
+CROP_HDR = CROP[:CROP.index("eq=")] + "eq=contrast=1.02:saturation=0.90" + (",fps=30,setsar=1" if ESTILO != "v3" else "")
 
 VARIANTE = job.get("variante") or ""
 VARIANTES = set(VARIANTE.replace(" ", "").split("+")) - {""}
@@ -75,7 +78,7 @@ def zoom(i, d, punch=None):
     elif i % 2:
         z = f"(1+0.07*t/{d})"
     else:
-        z = f"(1.07-0.07*t/{d})"
+        z = f"max(1,1.07-0.07*t/{d})"  # nunca menos de 1: el último cuadro pasa de d y el recorte fallaba
     return (f",scale=w='trunc(1080*{z}/2)*2':h='trunc(1920*{z}/2)*2':eval=frame:flags=bicubic:in_range=tv:out_range=tv,crop=1080:1920,format=yuv420p")
 TONE = "zscale=t=linear:npl=203,format=gbrpf32le,zscale=p=bt709,tonemap=mobius:desat=0,zscale=t=bt709:m=bt709:r=tv,format=yuv420p,"
 
@@ -98,7 +101,7 @@ for i, s in enumerate(segs):
     pre = TONE if tr == "smpte2084" else (TONE.replace("zscale=t=linear", "zscale=tin=arib-std-b67:t=linear", 1) if tr == "arib-std-b67" else "")
     out = f"{tmp}/s{i:02d}.mp4"
     run(["ffmpeg", "-v", "error", "-y", "-ss", str(s["inicio"]), "-t", str(s["dur"]), "-i", s["clip"],
-         "-vf", pre + CROP + zoom(i, s["dur"], s.get("_punch")) + ",setparams=color_primaries=bt709:color_trc=bt709:colorspace=bt709:range=tv",
+         "-vf", pre + (CROP_HDR if pre else CROP) + zoom(i, s["dur"], s.get("_punch")) + ",setparams=color_primaries=bt709:color_trc=bt709:colorspace=bt709:range=tv",
          "-an", "-c:v", "libx264", "-preset", "fast", "-crf", "17", "-pix_fmt", "yuv420p",
          "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709", "-color_range", "tv", out])
     parts.append(out)

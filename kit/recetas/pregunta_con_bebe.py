@@ -14,7 +14,9 @@ Claves del trabajo (ver pregunta_con_bebe.json):
   clip, inicio, dur        la toma (dur vacío = hasta el final del clip)
   congelar                 segundos de último cuadro congelado al final (0 = nada). Sirve para
                            llegar a la duración pedida y dejar el número sobre un cuadro quieto.
-  pregunta                 texto; "\n" = salto de línea; admite emojis (🥹 👇 💖)
+  pregunta                 texto; "\n" = salto de línea; admite emojis (🥹 👇 💖).
+                           Una línea que empieza con "*" sale resaltada: letra blanca en caja del
+                           color de la pregunta (2 ene 2027). Sin "*", sale igual que antes.
   sub                      línea pequeña debajo (opcional)
   y                        alto (0–1) donde empieza la pregunta; 0,50 por defecto (el bloque
                            queda entre ~50 y 66 %, encima de la píldora del WhatsApp)
@@ -126,7 +128,15 @@ tam = int(job.get("tam", 60))
 fq = ImageFont.truetype(KIT + "/fonts/Poppins-SemiBold.ttf", tam)
 y = int(H * float(job.get("y", 0.44 if job.get("cierre") else 0.50)))
 for ln in job["pregunta"].split("\n"):
-    im = line_img(ln.strip(), fq, color, 5, (255, 255, 255, 255))
+    ln = ln.strip()
+    if ln.startswith("*"):
+        im = line_img(ln[1:].strip(), fq, (255, 255, 255, 255), 0, None)
+        caja = Image.new("RGBA", (im.width + 36, int(tam * 1.24)), (0, 0, 0, 0))
+        ImageDraw.Draw(caja).rounded_rectangle((0, 0, caja.width - 1, caja.height - 1), radius=18, fill=color)
+        caja.alpha_composite(im.crop((0, max(0, (im.height - caja.height) // 2), im.width, max(0, (im.height - caja.height) // 2) + caja.height)), (18, 0))
+        lay.alpha_composite(caja, ((W - caja.width) // 2, y + 8 + (im.height - caja.height) // 2)); y += int(tam * 1.24) + 16
+        continue
+    im = line_img(ln, fq, color, 5, (255, 255, 255, 255))
     lay.alpha_composite(im, ((W - im.width) // 2, y)); y += int(tam * 1.24)
 y += int(tam * 0.55)
 if job.get("sub"):
